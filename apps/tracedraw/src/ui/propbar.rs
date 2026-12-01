@@ -1268,6 +1268,63 @@ pub fn pic_button(ui: &mut Ui, pic: Pic, tip: &str, enabled: bool, pressed: bool
     resp.rich_tip(tip)
 }
 
+/// The space between the picture and the name of a [`pic_row`].
+const PIC_ROW_GAP: f32 = 8.0;
+
+/// The width a [`pic_row`] needs for `text`.
+fn pic_row_width(ui: &Ui, text: &str) -> f32 {
+    let font = egui::TextStyle::Button.resolve(ui.style());
+    let galley = ui
+        .painter()
+        .layout_no_wrap(text.to_string(), font, Color32::PLACEHOLDER);
+    (ui.spacing().button_padding.x * 2.0 + Tokens::prop_icon() + PIC_ROW_GAP + galley.size().x)
+        .ceil()
+}
+
+/// A row of a bar's drop-down: the command's picture (if any), then
+/// its name. The
+/// name stays with Property Bar Icons Only on, since a list is read.
+fn pic_row(ui: &mut Ui, pic: Option<Pic>, text: &str, enabled: bool) -> Response {
+    let pad = ui.spacing().button_padding;
+    let icon = Tokens::prop_icon();
+    let gap = PIC_ROW_GAP;
+    let galley = ui.painter().layout_no_wrap(
+        text.to_string(),
+        egui::TextStyle::Button.resolve(ui.style()),
+        Color32::PLACEHOLDER,
+    );
+    let size = Vec2::new(
+        (pad.x * 2.0 + icon + gap + galley.size().x).max(ui.available_width()),
+        (icon.max(galley.size().y) + pad.y * 2.0).max(ui.spacing().interact_size.y),
+    );
+    let sense = if enabled {
+        Sense::click()
+    } else {
+        Sense::hover()
+    };
+    let (rect, resp) = ui.allocate_exact_size(size, sense);
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, text));
+    let lit = enabled && (resp.hovered() || resp.has_focus());
+    frame(ui, rect, lit, false);
+    let color = icon_color(enabled);
+    let at = Pos2::new(rect.left() + pad.x + icon / 2.0, rect.center().y);
+    if let Some(pic) = pic {
+        let place = Rect::from_center_size(at, Vec2::splat(icon));
+        draw_pic(ui.painter(), place, pic, color);
+    }
+    let ink = if enabled {
+        Tokens::text()
+    } else {
+        Tokens::menu_text_off()
+    };
+    let pos = Pos2::new(
+        rect.left() + pad.x + icon + gap,
+        rect.center().y - galley.size().y / 2.0,
+    );
+    ui.painter().galley(pos, galley, ink);
+    resp
+}
+
 /// The colour of a bar icon: the theme's icon colour, or its colour for
 /// commands that cannot run now. That was the panels' line colour, which
 /// on the Dark theme is darker than the bar, so the Shape tool's node
@@ -3962,17 +4019,39 @@ pub fn arrange_part(app: &mut App, ui: &mut Ui) -> bool {
     } else {
         // The seven shaping commands in one drop-down (#4568).
         let r = pic_button(ui, Pic::Weld, &tr("menu.object.shaping"), true, false);
+        #[cfg(test)]
+        ui.ctx()
+            .data_mut(|d| d.insert_temp(egui::Id::new("shaping_list_button"), r.rect));
         egui::Popup::menu(&r).show(|ui| {
-            for (_, key, hint, op, need_many) in shaping {
+            // As wide as its longest name.
+            let names = shaping.iter().map(|s| s.1);
+            let width = names
+                .chain(["bars.shaping_separate"])
+                .map(|key| pic_row_width(ui, &tr(key)))
+                .fold(0.0, f32::max);
+            ui.set_width(width);
+            for (pic, key, hint, op, need_many) in shaping {
                 let on = ready(app, op, need_many);
-                if ui
-                    .add_enabled(on, egui::Button::new(tr(key)))
-                    .on_hover_text(tr(hint))
-                    .clicked()
-                {
+                let row = pic_row(ui, Some(pic), &tr(key), on).rich_tip(tr(hint));
+                #[cfg(test)]
+                ui.ctx()
+                    .data_mut(|d| d.insert_temp(egui::Id::new(("shaping_list", key)), row.rect));
+                if row.clicked() {
                     app.shaping(op);
                     ui.close();
                 }
+            }
+            // Back to a button for each command, as the bar had them
+            // (#4709); "···" > Show on the Bar makes it one list again.
+            ui.separator();
+            let r = pic_row(ui, None, &tr("bars.shaping_separate"), true)
+                .rich_tip(tr("bars.shaping_separate_tip"));
+            #[cfg(test)]
+            ui.ctx()
+                .data_mut(|d| d.insert_temp(egui::Id::new("shaping_list_separate"), r.rect));
+            if r.clicked() {
+                set_on_bar(app, MORE_SHAPING, true);
+                ui.close();
             }
         });
     }
@@ -4180,6 +4259,103 @@ mod tests {
         set_on_bar(&mut app, MORE_SHAPING, false);
         assert!(!app.settings.bar_items.contains_key(ON_BAR));
         assert_eq!(natural(&mut app), short);
+    }
+
+    /// The Combine Shapes list of the object bar shows each command's
+    /// picture before its name, runs the command, and ends with a row
+    /// that brings the separate buttons back (#4709).
+    #[test]
+    fn the_shaping_list_has_pictures_and_a_way_back_to_buttons() {
+        let ctx = crate::theme::ui_context();
+        let mut app = App::headless();
+        app.show_welcome = false;
+        for x in [10.0, 30.0] {
+            app.new_shape(tracedraw_core::document::ShapeKind::Rect {
+                rect: R::new(x, 10.0, x + 40.0, 40.0),
+                radius: 0.0,
+                corners: None,
+            });
+        }
+        app.select_all();
+        let draw = |app: &mut App, events: Vec<egui::Event>| -> Vec<egui::epaint::ClippedShape> {
+            let input = egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(2400.0, 900.0))),
+                events,
+                ..Default::default()
+            };
+            let mut out = ctx.run_ui(input, |ui| crate::ui::root(app, ui));
+            out.textures_delta.clear();
+            out.shapes
+        };
+        let click = |app: &mut App, at: Pos2| {
+            draw(app, vec![egui::Event::PointerMoved(at)]);
+            for pressed in [true, false] {
+                draw(
+                    app,
+                    vec![egui::Event::PointerButton {
+                        pos: at,
+                        button: egui::PointerButton::Primary,
+                        pressed,
+                        modifiers: egui::Modifiers::NONE,
+                    }],
+                );
+            }
+            for _ in 0..3 {
+                draw(app, Vec::new());
+            }
+        };
+        let rect = |id: egui::Id| ctx.data(|d| d.get_temp::<Rect>(id));
+        let button = egui::Id::new("shaping_list_button");
+        let weld = egui::Id::new(("shaping_list", "menu.object.weld"));
+        let separate = egui::Id::new("shaping_list_separate");
+        for _ in 0..3 {
+            draw(&mut app, Vec::new());
+        }
+        assert!(rect(weld).is_none(), "the list starts closed");
+        click(&mut app, rect(button).expect("the list's button").center());
+        // Every row has its picture: shapes drawn left of the name.
+        let shapes = draw(&mut app, Vec::new());
+        for key in [
+            "menu.object.weld",
+            "menu.object.trim",
+            "menu.object.intersect",
+            "menu.object.simplify",
+            "menu.object.front_minus_back",
+            "menu.object.back_minus_front",
+            "menu.object.boundary",
+        ] {
+            let row = rect(egui::Id::new(("shaping_list", key))).expect(key);
+            let left = Rect::from_min_size(row.min, Vec2::new(row.height() + 4.0, row.height()));
+            let drawn = shapes
+                .iter()
+                .filter(|s| {
+                    let b = s.shape.visual_bounding_rect();
+                    b.is_positive() && left.contains_rect(b)
+                })
+                .count();
+            assert!(drawn > 0, "{key} has a picture");
+            assert!(row.width() < 300.0, "{key}: {} wide", row.width());
+        }
+        // A row runs its command.
+        let before = app.selection.len();
+        click(&mut app, rect(weld).unwrap().center());
+        assert_eq!((before, app.selection.len()), (2, 1));
+        app.undo();
+        app.select_all();
+        for _ in 0..3 {
+            draw(&mut app, Vec::new());
+        }
+        // The last row brings the seven buttons back; "···" makes them a list
+        // again.
+        click(&mut app, rect(button).unwrap().center());
+        click(&mut app, rect(separate).expect("the last row").center());
+        assert!(on_bar(&app, MORE_SHAPING));
+        ctx.data_mut(|d| d.remove::<Rect>(button));
+        draw(&mut app, Vec::new());
+        assert!(rect(button).is_none(), "separate buttons, no list");
+        set_on_bar(&mut app, MORE_SHAPING, false);
+        draw(&mut app, Vec::new());
+        assert!(rect(button).is_some());
     }
 
     /// The Drop Shadow, Shape, Action Lines and Dimension bars end with a

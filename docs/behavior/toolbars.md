@@ -468,8 +468,12 @@ Micro nudge, the steps of the arrow keys), which are settings rather
 than something changed while drawing, and a Show on the Bar list with a
 box for each group it can hold: the nudge distances and the shaping
 commands. With several objects picked, the seven shaping commands (Weld
-to Boundary) are one drop-down on the bar until Shaping is ticked, which
-puts them back as seven buttons. What is ticked is kept in
+to Boundary) are one drop-down on the bar, each with its picture and its
+name. Show as Separate Buttons at the end of that list, or Combine Shapes
+under Show on the Bar, puts them back as seven buttons; unticking Combine
+Shapes makes them one list again (#4709,
+`ui::propbar::tests::the_shaping_list_has_pictures_and_a_way_back_to_buttons`).
+What is ticked is kept in
 `settings.bar_items["property_on_bar"]`
 (`ui::propbar::tests::less_used_controls_wait_under_more`).
 
