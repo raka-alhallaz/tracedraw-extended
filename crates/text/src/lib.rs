@@ -3754,6 +3754,14 @@ impl FontSystem {
     /// The key of a text object's outline in the cache: everything its
     /// layout depends on.
     fn cache_key(req: &TextRequest) -> String {
+        Self::key_of(req, true)
+    }
+
+    /// [`FontSystem::cache_key`], with the paint mask (`layout_only`, which
+    /// spans a paint part draws) left in or out. The outline and the layout
+    /// depend on it; the shaped glyphs do not, so the parts of a text drawn
+    /// in several colours share one shaping (#4953).
+    fn key_of(req: &TextRequest, with_mask: bool) -> String {
         format!(
             "{:?}|{:?}|{:?}|{}|{}|{}",
             req.frame,
@@ -3795,7 +3803,7 @@ impl FontSystem {
                 .iter()
                 .map(|s| format!(
                     "{}|{}|{}|{}|{}|{}|{}|{}|{}|{}|{:?}|{:?}|{}|{}|{:?}|{:?}|{:?}|{:?}|{}",
-                    s.layout_only,
+                    s.layout_only && with_mask,
                     s.font_family,
                     s.size_pt,
                     s.bold,
@@ -5026,13 +5034,16 @@ impl FontSystem {
     /// holds but the frame, which only the line breaking uses, and the
     /// font scale of Fit Text to Frame.
     fn shaping_key(&self, req: &TextRequest, size_scale: f64) -> String {
-        let all = Self::cache_key(&TextRequest {
-            spans: req.spans,
-            frame: None,
-            align: req.align,
-            para: req.para,
-            on_path: None,
-        });
+        let all = Self::key_of(
+            &TextRequest {
+                spans: req.spans,
+                frame: None,
+                align: req.align,
+                para: req.para,
+                on_path: None,
+            },
+            false,
+        );
         format!("{}|{}|{all}", self.generation(), size_scale.to_bits())
     }
 
@@ -11727,6 +11738,53 @@ mod tests {
         big.size_pt = 200.0;
         let mixed = f.outline(&[a.clone(), big]);
         assert_eq!(mixed.glyphs, 5);
+    }
+
+    /// The parts of a multicolour text share one shaping (#4953): drawing
+    /// the second part finds the glyphs the first one shaped, and each part
+    /// draws exactly what it drew when it was shaped on its own. A change
+    /// to the text still shapes anew.
+    #[test]
+    fn colour_parts_share_one_shaping() {
+        let spans = |first_drawn: bool, text: &str| {
+            let mut a = TextSpan::new(text, "Quicksand", 40.0);
+            a.fill = Some(tracedraw_core::Fill::Solid(tracedraw_core::Color::rgb8(
+                0, 255, 255,
+            )));
+            let mut b = TextSpan::new(" office waffle", "Quicksand", 40.0);
+            a.layout_only = !first_drawn;
+            b.layout_only = first_drawn;
+            vec![a, b]
+        };
+        let para = ParagraphStyle::default();
+        fn req<'a>(spans: &'a [TextSpan], para: &'a ParagraphStyle) -> TextRequest<'a> {
+            TextRequest {
+                spans,
+                frame: Some(tracedraw_core::geometry::Size::new(60.0, 200.0)),
+                align: TextAlign::Left,
+                para,
+                on_path: None,
+            }
+        }
+        let shared = system_with(&[QUICKSAND]);
+        let (first, second) = (spans(true, "of"), spans(false, "of"));
+        let one = shared.layout(&req(&first, &para)).path.bounding_box();
+        assert!(shared.is_shaped(&req(&first, &para)));
+        // The other part is found shaped before it is laid out.
+        assert!(shared.is_shaped(&req(&second, &para)));
+        let two = shared.layout(&req(&second, &para)).path.bounding_box();
+        assert_eq!(shared.shaped.lock().map(|c| c.len()).unwrap_or(0), 1);
+        // The same two parts on a system that shaped each alone.
+        let alone = system_with(&[QUICKSAND]);
+        assert_eq!(alone.layout(&req(&second, &para)).path.bounding_box(), two);
+        let alone = system_with(&[QUICKSAND]);
+        assert_eq!(alone.layout(&req(&first, &para)).path.bounding_box(), one);
+        // The parts still differ, and the whole text is wider than the
+        // first part alone.
+        assert_ne!(one, two);
+        // Another text shapes anew.
+        let edited = spans(true, "off");
+        assert!(!shared.is_shaped(&req(&edited, &para)));
     }
 
     /// A feature switched off changes the glyphs (#1201): "fi" with

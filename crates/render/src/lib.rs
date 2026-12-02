@@ -10,6 +10,7 @@ pub mod halftone;
 mod drag_dest;
 mod image_cache;
 
+use std::sync::Arc;
 use tiny_skia::{
     Color as SkColor, FillRule, GradientStop, LineCap, LineJoin, LinearGradient, Paint,
     Path as SkPath, PathBuilder, Pixmap, RadialGradient, SpreadMode, Stroke as SkStroke,
@@ -439,11 +440,113 @@ fn shape_fill_rule(shape: &Shape, text_outline: bool) -> FillRule {
 /// as they are filled (nonzero), so contours that overlap (the joins of
 /// script fonts) get no outline inside the letters (#4379). `None` for
 /// other kinds, and for a text too large to merge on every render.
-fn text_stroke_outline(kind: &ShapeKind, page_path: &BezPath) -> Option<BezPath> {
+///
+/// The merge is kept by the exact page-space geometry of the path (every
+/// coordinate's bits), in a cache bounded in texts and in path elements:
+/// the same text drawn again, or by each paint part of a multicolour text,
+/// merges once (#4953). A moved, scaled or edited text has other
+/// coordinates and merges anew, so the result is always the merge of the
+/// path asked for.
+fn text_stroke_outline(kind: &ShapeKind, page_path: &BezPath) -> Option<Arc<BezPath>> {
     if !matches!(kind, ShapeKind::Text { .. }) || page_path.elements().len() > 60_000 {
         return None;
     }
-    Some(tracedraw_core::shaping::simplify(page_path)).filter(|m| !m.elements().is_empty())
+    let key = stroke_key(page_path);
+    if let Some(hit) = stroke_cache::get(&key) {
+        return hit;
+    }
+    let merged = Some(Arc::new(tracedraw_core::shaping::simplify(page_path)))
+        .filter(|m| !m.elements().is_empty());
+    stroke_cache::put(key, merged.clone());
+    merged
+}
+
+/// The exact geometry of `path` as words: a tag per element, then the bits
+/// of each of its coordinates.
+fn stroke_key(path: &BezPath) -> Vec<u64> {
+    let mut key = Vec::with_capacity(path.elements().len() * 3);
+    for el in path.elements() {
+        match el {
+            PathEl::MoveTo(p) => key.extend([0, p.x.to_bits(), p.y.to_bits()]),
+            PathEl::LineTo(p) => key.extend([1, p.x.to_bits(), p.y.to_bits()]),
+            PathEl::QuadTo(a, p) => {
+                key.extend([2, a.x.to_bits(), a.y.to_bits(), p.x.to_bits(), p.y.to_bits()])
+            }
+            PathEl::CurveTo(a, b, p) => key.extend([
+                3,
+                a.x.to_bits(),
+                a.y.to_bits(),
+                b.x.to_bits(),
+                b.y.to_bits(),
+                p.x.to_bits(),
+                p.y.to_bits(),
+            ]),
+            PathEl::ClosePath => key.push(4),
+        }
+    }
+    key
+}
+
+/// The merged outlines of texts' strokes, kept for the texts drawn last.
+mod stroke_cache {
+    use super::{Arc, BezPath};
+    use std::collections::VecDeque;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Mutex;
+
+    /// Texts kept.
+    const KEPT: usize = 64;
+    /// Words of geometry kept in all (the keys): bounds the memory.
+    const WORDS_KEPT: usize = 2_000_000;
+
+    type Entry = (u64, Vec<u64>, Option<Arc<BezPath>>);
+
+    static CACHE: Mutex<VecDeque<Entry>> = Mutex::new(VecDeque::new());
+    /// How many merges were made, for tests and benchmarks.
+    pub(super) static MERGES: AtomicUsize = AtomicUsize::new(0);
+
+    fn hash(key: &[u64]) -> u64 {
+        use std::hash::{Hash, Hasher};
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        key.hash(&mut h);
+        h.finish()
+    }
+
+    /// The merge kept for `key`: `Some(None)` is a kept "nothing to
+    /// merge", `None` is a miss.
+    pub(super) fn get(key: &[u64]) -> Option<Option<Arc<BezPath>>> {
+        let h = hash(key);
+        let c = CACHE.lock().ok()?;
+        c.iter()
+            .rev()
+            .find(|(eh, k, _)| *eh == h && k == key)
+            .map(|(_, _, m)| m.clone())
+    }
+
+    pub(super) fn put(key: Vec<u64>, merged: Option<Arc<BezPath>>) {
+        MERGES.fetch_add(1, Ordering::Relaxed);
+        let h = hash(&key);
+        let Ok(mut c) = CACHE.lock() else { return };
+        // Another band may have merged the same path meanwhile.
+        if c.iter().any(|(eh, k, _)| *eh == h && *k == key) {
+            return;
+        }
+        let mut words: usize = c.iter().map(|(_, k, _)| k.len()).sum();
+        while !c.is_empty() && (c.len() >= KEPT || words + key.len() > WORDS_KEPT) {
+            if let Some((_, k, _)) = c.pop_front() {
+                words = words.saturating_sub(k.len());
+            }
+        }
+        c.push_back((h, key, merged));
+    }
+
+    /// Forgets everything (tests).
+    #[cfg(test)]
+    pub(super) fn clear() {
+        if let Ok(mut c) = CACHE.lock() {
+            c.clear();
+        }
+    }
 }
 
 /// The subpaths of `path` that are closed: ended with a close command, or
@@ -2755,14 +2858,14 @@ impl Renderer<'_> {
             let merged = (!self.flags.wireframe)
                 .then(|| text_stroke_outline(&shape.kind, &page_path))
                 .flatten()
-                .and_then(|m| to_sk_path(&(self.screen * m.clone())).map(|k| (m, k)));
+                .and_then(|m| to_sk_path(&(self.screen * (*m).clone())).map(|k| (m, k)));
             // The object's own path when its outline follows it, not a
             // copy of it (#4414).
             let merged_paths;
             let (page_path, sk) = match merged {
                 Some(m) => {
                     merged_paths = m;
-                    (&merged_paths.0, &merged_paths.1)
+                    (&*merged_paths.0, &merged_paths.1)
                 }
                 None => (&page_path, &sk),
             };
@@ -8453,9 +8556,20 @@ mod tests {
             para: Default::default(),
             on_path: None,
         };
+        stroke_cache::clear();
+        let before = stroke_cache::MERGES.load(std::sync::atomic::Ordering::Relaxed);
         let merged = text_stroke_outline(&text, &path).expect("merged");
         let starts = merged.elements().iter().filter(|e| matches!(e, PathEl::MoveTo(_))).count();
         assert_eq!(starts, 1, "one contour round both");
+        // The same geometry again is found kept, not merged again; a
+        // moved copy has other coordinates and merges anew (#4953).
+        let again = text_stroke_outline(&text, &path).expect("kept");
+        assert!(Arc::ptr_eq(&merged, &again));
+        let moved = Affine::translate((5.0, 0.0)) * path.clone();
+        let other = text_stroke_outline(&text, &moved).expect("moved");
+        assert!((other.bounding_box().x0 - 15.0).abs() < 1e-6);
+        // Other tests merge too, so count only a lower bound here.
+        assert!(stroke_cache::MERGES.load(std::sync::atomic::Ordering::Relaxed) >= before + 2);
         use tracedraw_core::geometry::Shape as _;
         let b = merged.bounding_box();
         assert!((b.x0 - 10.0).abs() < 1e-6 && (b.x1 - 90.0).abs() < 1e-6, "{b:?}");
