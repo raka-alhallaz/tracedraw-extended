@@ -1330,6 +1330,10 @@ impl eframe::App for Shell {
         if app.poll_open_notice() {
             ui.ctx().request_repaint();
         }
+        // Files chosen with one whose question was on screen (#4954).
+        if app.poll_open_after_dialog() {
+            ui.ctx().request_repaint();
+        }
         // A large drawing being opened off the interface's thread (#2849).
         if app.poll_opening() {
             ui.ctx()

@@ -923,4 +923,51 @@ mod tests {
         assert_eq!(app.selection.len(), 1);
         let _ = std::fs::remove_dir_all(&dir);
     }
+    /// Several PDFs chosen together in File > Open each get their turn:
+    /// the question of the first no longer gets replaced by the next
+    /// one's, which opened only the last file (#4954).
+    #[test]
+    fn several_pdfs_opened_together_each_open() {
+        let dir = std::env::temp_dir().join(format!("tracedraw-pdfmany-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let a = three_page_pdf(&dir);
+        let b = dir.join("second.pdf");
+        std::fs::copy(&a, &b).expect("copied");
+        let c = dir.join("third.pdf");
+        std::fs::copy(&a, &c).expect("copied");
+        let mut app = App::headless();
+        app.settings.formats.pdf_ask_text = true;
+        let ctx = crate::theme::ui_context();
+        let docs = app.docs.len();
+
+        for p in [&a, &b, &c] {
+            app.open_path(p.clone());
+        }
+        let Dialog::PdfText(st) = &app.dialog else {
+            panic!("no question: {:?}", app.dialog);
+        };
+        assert_eq!(st.path, a, "the first keeps its question");
+        assert_eq!(app.open_after_dialog, vec![b.clone(), c.clone()]);
+        assert!(app.poll_open_after_dialog(), "waits while it is on screen");
+        assert!(matches!(app.dialog, Dialog::PdfText(_)));
+
+        // Each answer opens its file, then the next one asks.
+        let mut asked = vec![a.clone()];
+        for _ in 0..40 {
+            frame(&mut app, &ctx, vec![]);
+            frame(&mut app, &ctx, vec![enter()]);
+            app.poll_open_after_dialog();
+            if let Dialog::PdfText(st) = &app.dialog {
+                if asked.last() != Some(&st.path) {
+                    asked.push(st.path.clone());
+                }
+            }
+            if app.open_after_dialog.is_empty() && matches!(app.dialog, Dialog::None) {
+                break;
+            }
+        }
+        assert_eq!(asked, vec![a, b, c], "every file was asked in turn");
+        assert_eq!(app.docs.len(), docs + 3, "three drawings opened");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

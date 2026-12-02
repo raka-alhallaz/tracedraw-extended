@@ -6,6 +6,7 @@ full, row-by-row status.
 
 ## Unreleased
 
+- File > Open: several PDFs chosen together each open, one after the other; the question of the first (how to read its text, which pages, its password) was replaced by the next one's, so only the last file opened (#4954).
 - Object > Insert > Impact Lines: rays round an empty middle or parallel speed lines as one filled curve, with the number of rays, size, width, random length and width variation, tapered or even rays, rotation and colour (#4850).
 - .cdr: text fitted to a curve and stretched sideways follows the curve on the page with its letters unstretched, sitting where the file has them (#4818).
 - .cdr: a tinted grayscale lens opens as that lens, in its colour, instead of a solid object over the drawing (#4252).

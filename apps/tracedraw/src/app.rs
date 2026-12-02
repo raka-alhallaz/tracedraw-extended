@@ -1929,6 +1929,10 @@ pub struct App {
     pub opening: Option<crate::opening::Opening>,
     /// More drawings to read that way after it, in their order (#4496).
     pub opening_next: Vec<(PathBuf, String)>,
+    /// Files chosen together with one whose question (how to read a PDF's
+    /// text, which pages) is on screen: each is opened, in order, once
+    /// the answer is in (#4954).
+    pub open_after_dialog: Vec<PathBuf>,
     /// A large drawing being written off the interface's thread (#4011):
     /// while it is, nothing typed or clicked reaches the drawing.
     pub saving: Option<crate::saving::Saving>,
@@ -3900,6 +3904,7 @@ impl App {
             print_progress: Default::default(),
             opening: None,
             opening_next: Vec::new(),
+            open_after_dialog: Vec::new(),
             saving: None,
             save_on_worker: !crate::files::WEB && !cfg!(test),
             exporting: None,
@@ -10102,6 +10107,16 @@ impl App {
             }
             return;
         }
+        // The question of a file opened before is still on screen and has
+        // one place only: this file waits for its answer instead of
+        // replacing it, which left only the last of several PDFs chosen
+        // in File > Open (#4954).
+        if self.file_question_open() {
+            if !self.open_after_dialog.contains(&path) {
+                self.open_after_dialog.push(path);
+            }
+            return;
+        }
         if !is_template_path(&path) {
             if let Some(i) = self.tab_with_file(&path) {
                 self.switch_document(i);
@@ -10116,6 +10131,32 @@ impl App {
             }
         }
         self.open_path_with_password(path, "");
+    }
+
+    /// Whether a question about a file being opened is on screen: how to
+    /// read a PDF's text, which of its pages, its password.
+    pub fn file_question_open(&self) -> bool {
+        use crate::ui::dialogs::Dialog;
+        match &self.dialog {
+            Dialog::PdfText(st) if !st.import => true,
+            Dialog::PdfPassword(st) if !st.import => true,
+            Dialog::PdfPages(_) => true,
+            _ => false,
+        }
+    }
+
+    /// Every frame: once the question about a file is answered, open the
+    /// next file chosen with it (#4954). Whether files are still waiting.
+    pub fn poll_open_after_dialog(&mut self) -> bool {
+        if self.open_after_dialog.is_empty() || self.file_question_open() {
+            return !self.open_after_dialog.is_empty();
+        }
+        if !matches!(self.dialog, crate::ui::dialogs::Dialog::None) {
+            return true;
+        }
+        let path = self.open_after_dialog.remove(0);
+        self.open_path(path);
+        !self.open_after_dialog.is_empty()
     }
 
     /// A picture file opened (#2600): a new, untitled drawing named after
