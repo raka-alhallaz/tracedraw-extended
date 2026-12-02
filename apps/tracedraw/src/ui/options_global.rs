@@ -60,6 +60,11 @@ pub fn printing_page(app: &mut App, ui: &mut Ui) {
             "print.page_info_mark",
             "print.page_info_mark_tip",
         ));
+    ui.checkbox(&mut p.current_page_only, tr("options.print_current_page"))
+        .rich_tip(crate::ui::tips::pair(
+            "options.print_current_page",
+            "options.print_current_page_tip",
+        ));
     grid("printing_layout").show(ui, |ui| {
         row_label(ui, &tr("print.sheet"));
         crate::ui::tips::tip_over(

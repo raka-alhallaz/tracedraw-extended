@@ -6,6 +6,7 @@ full, row-by-row status.
 
 ## Unreleased
 
+- Options > Global > Printing: "Current page only" makes the Print dialog start on Current page instead of all pages (#4957).
 - Canvas: objects let go after a move draw again only the part of the page they left and the part they cover now, when nothing else changed and each paints inside its box, instead of the whole page (#4556).
 - Canvas: each frame of a live drag of small objects draws only the part they covered in the frame shown and the part they cover now, objects above them included, instead of the whole frame (#4483).
 - Canvas: the picture reaches a little past the canvas on every side, so the edge a short pan uncovers is sharp at once instead of the small backdrop (#4291).

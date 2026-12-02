@@ -170,7 +170,9 @@ and importing the user's setup to a `.tdws` file (see `workspaces.md`).
 
 What the Print dialog starts with (`printing` in the preferences): Fit
 to page, Print separations, Bleed, Crop marks, Registration marks, Colour
-bars, Densitometer scale, Page information (all off), the sheet (fitted
+bars, Densitometer scale, Page information (all off), Current page only
+(off: the dialog starts on "Current page" instead of all pages,
+`printing.current_page_only`, `prefs::tests`, #4957), the sheet (fitted
 to the pages) with Landscape, and the space between pages (5 mm). The
 rest starts as always: one copy, all pages, 100 %, as in the document.
 

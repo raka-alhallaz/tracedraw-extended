@@ -25,6 +25,9 @@ pub struct PrintPrefs {
     pub color_bars: bool,
     pub densitometer: bool,
     pub page_info: bool,
+    /// The Print dialog starts on "Current page" instead of all pages
+    /// (#4957).
+    pub current_page_only: bool,
     /// An index into the Print dialog's sheets (0 fits the sheet to the
     /// pages).
     pub sheet: usize,
@@ -90,6 +93,7 @@ impl Default for PrintPrefs {
             color_bars: st.color_bars,
             densitometer: st.densitometer,
             page_info: st.page_info,
+            current_page_only: false,
             sheet: st.sheet,
             landscape: st.landscape,
             gutter: st.gutter,
@@ -132,6 +136,8 @@ impl PrintPrefs {
             color_bars: self.color_bars,
             densitometer: self.densitometer,
             page_info: self.page_info,
+            range: usize::from(self.current_page_only),
+            all_pages: !self.current_page_only,
             sheet: if self.sheet <= crate::ui::dialogs::CUSTOM_SHEET {
                 self.sheet
             } else {
@@ -1582,6 +1588,13 @@ mod tests {
         let st = p.state();
         assert!(st.crop_marks && st.page_info && st.landscape);
         assert_eq!((st.sheet, st.gutter, st.copies), (2, 8.0, 1));
+        // The dialog starts on all pages, or on the current page when
+        // asked to (#4957).
+        assert_eq!((st.range, st.all_pages), (0, true));
+        p.current_page_only = true;
+        let st = p.state();
+        assert_eq!((st.range, st.all_pages), (1, false));
+        p.current_page_only = false;
         // Nonsense from a file falls back.
         p.sheet = 99;
         p.gutter = f64::NAN;
