@@ -464,7 +464,7 @@ impl App {
                     return true;
                 }
                 let half = outline_reach(leaf, leaf.transform);
-                crate::canvas::distance_to_path(&leaf.page_path(), p) <= (tol * 1.5).max(half + tol)
+                crate::canvas::path_within(&leaf.page_path(), p, (tol * 1.5).max(half + tol))
             })
     }
 
@@ -916,7 +916,7 @@ impl App {
         if (filled || self.settings.treat_all_filled) && inside() {
             return true;
         }
-        crate::canvas::distance_to_path(&path, p) <= (tol * 1.5).max(half + tol)
+        crate::canvas::path_within(&path, p, (tol * 1.5).max(half + tol))
     }
 
     /// A part of the group, clip frame or symbol `s` (in page space) is
@@ -973,7 +973,7 @@ impl App {
             let path = c.page_path();
             let closed = !matches!(c.kind, ShapeKind::Path { closed: false, .. });
             (closed && !matches!(c.fill, Fill::None) && path.contains(p))
-                || crate::canvas::distance_to_path(&path, p) <= tol * 1.5
+                || crate::canvas::path_within(&path, p, tol * 1.5)
         })
     }
 
@@ -5672,8 +5672,9 @@ impl App {
             }
             return;
         }
-        // An import waiting for its place: Space or Enter centres it on
-        // the page, Esc calls it off (#1936).
+        // An import waiting for its place: Enter centres it on the page,
+        // Space puts it where the file has it (#4532), Esc calls it off
+        // (#1936).
         if self.import_placement_keys(ctx) {
             return;
         }

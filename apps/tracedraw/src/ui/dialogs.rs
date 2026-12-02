@@ -77,6 +77,9 @@ pub struct ExportState {
     /// With facing pages: each spread of the chosen pages as one page as
     /// wide as both (#1972); else every page on its own.
     pub spreads: bool,
+    /// A format one file holds every page in (PDF, PostScript...): each
+    /// page to a file of its own instead, numbered (#4875).
+    pub separate_pages: bool,
     pub selection_only: bool,
     /// Plain PDF: convert process colours to CMYK for print.
     pub pdf_cmyk: bool,
@@ -120,6 +123,9 @@ pub struct ExportState {
     pub tags: String,
     /// WebP without loss (else lossy at the quality, #592).
     pub webp_lossless: bool,
+    /// TIFF: how the pixels are compressed, an index (0 none, 1 LZW,
+    /// 2 ZIP; #4802).
+    pub tiff_compression: usize,
     /// The export preset chosen (its name), empty for none (#547).
     pub preset: String,
     /// A name being typed for a new preset (false) or for renaming the
@@ -182,6 +188,7 @@ impl Default for ExportState {
             page_list: false,
             pages: String::new(),
             spreads: false,
+            separate_pages: false,
             selection_only: false,
             pdf_cmyk: false,
             transparent: true,
@@ -206,6 +213,7 @@ impl Default for ExportState {
             title: String::new(),
             tags: String::new(),
             webp_lossless: false,
+            tiff_compression: 1,
             preset: String::new(),
             preset_name: None,
             preset_delete: None,
@@ -278,6 +286,13 @@ impl ExportColorMode {
     /// The bitmap formats (by extension) that take a colour mode.
     pub fn applies_to(ext: &str) -> bool {
         matches!(ext, "jpg" | "tif" | "png")
+    }
+}
+
+impl ExportState {
+    /// TIFF: the compression and the resolution the file records (#4802).
+    pub fn tiff(&self) -> (usize, f64) {
+        (self.tiff_compression, self.dpi)
     }
 }
 
@@ -474,6 +489,13 @@ impl ExportState {
     /// [`Self::one_file_for_all_pages`] with the choices made: a classic
     /// AI file holds one page.
     pub fn one_file_holds_the_pages(&self, ext: &str) -> bool {
+        self.one_file_can_hold_the_pages(ext) && !self.separate_pages
+    }
+
+    /// Whether a file of `ext` can hold every page with the choices made
+    /// (a classic AI file holds one page), whether or not
+    /// [`Self::separate_pages`] asks for a file a page (#4875).
+    pub fn one_file_can_hold_the_pages(&self, ext: &str) -> bool {
         Self::one_file_for_all_pages(ext) && !(ext == "ai" && self.classic_ai())
     }
 
@@ -928,6 +950,8 @@ impl PrintState {
                 1 => 4,
                 2 => 8,
                 3 => 16,
+                4 => 32,
+                5 => 64,
                 _ => 2,
             },
             top_bound: self.booklet_top,
@@ -1707,6 +1731,10 @@ pub enum Dialog {
     TransformEach(crate::ui::transform_each::TransformEach),
     /// Object > Insert > Light Flare.
     Flare(crate::ui::flare::Flare),
+    /// Object > Insert > Calendar (#4662).
+    Calendar(Box<crate::ui::calendar::Calendar>),
+    /// Object > Insert > Impact Lines (#4850).
+    Impact(crate::ui::impact::Impact),
     /// Object > Insert > Serial Numbers.
     Serials(Box<crate::ui::serials::Serials>),
     /// Object > Insert > Chart from Data.
@@ -3973,6 +4001,8 @@ pub fn show(app: &mut App, ctx: &Context) {
         Dialog::Formula(st) => crate::ui::formula_dialog::dialog(app, ctx, st, &mut close),
         Dialog::TransformEach(st) => crate::ui::transform_each::dialog(app, ctx, st, &mut close),
         Dialog::Flare(st) => crate::ui::flare::dialog(app, ctx, st, &mut close),
+        Dialog::Calendar(st) => crate::ui::calendar::dialog(app, ctx, st, &mut close),
+        Dialog::Impact(st) => crate::ui::impact::dialog(app, ctx, st, &mut close),
         Dialog::Serials(st) => crate::ui::serials::dialog(app, ctx, st, &mut close),
         Dialog::Chart(st) => crate::ui::chart_dialog::dialog(app, ctx, st, &mut close),
         Dialog::Pins(st) => crate::ui::pins_dialog::dialog(app, ctx, st, &mut close),
@@ -5393,6 +5423,7 @@ fn export_preview_key(app: &App, st: &ExportState) -> u64 {
     st.ico_size.hash(&mut h);
     st.scale_or_one().to_bits().hash(&mut h);
     st.webp_lossless.hash(&mut h);
+    st.tiff_compression.hash(&mut h);
     st.color_mode.hash(&mut h);
     format!("{:?}", st.plt_options()).hash(&mut h);
     if st.selection_only {
@@ -6156,7 +6187,8 @@ fn export_dialog(app: &mut App, ctx: &Context, st: &mut ExportState, close: &mut
                                 "dialog.export_anti_alias_desc",
                             ));
                     }
-                    if st.format == 2 || st.format == 6 || st.format == 7 {
+                    // TIFF keeps transparency too (#4802).
+                    if st.format == 2 || st.format == 5 || st.format == 6 || st.format == 7 {
                         ui.checkbox(&mut st.transparent, tr("dialog.transparent_background"))
                             .rich_tip(crate::ui::tips::pair(
                                 "dialog.transparent_background",
@@ -6166,6 +6198,24 @@ fn export_dialog(app: &mut App, ctx: &Context, st: &mut ExportState, close: &mut
                     if st.format == 6 {
                         ui.checkbox(&mut st.webp_lossless, tr("dialog.webp_lossless"))
                             .rich_tip(crate::ui::tips::keyed("dialog.webp_lossless"));
+                    }
+                    if st.format == 5 {
+                        // TIFF compression (#4802).
+                        ui.horizontal(|ui| {
+                            ui.label(tr("dialog.tiff_compression"))
+                                .rich_tip(crate::ui::tips::keyed("dialog.tiff_compression"));
+                            crate::ui::keynav::ComboBox::from_id_salt("exp_tiff_compression")
+                                .selected_text(crate::export::tiff_compression_label(st.tiff_compression))
+                                .show_ui(ui, |ui| {
+                                    for i in 0..crate::export::TIFF_COMPRESSIONS {
+                                        ui.selectable_value(
+                                            &mut st.tiff_compression,
+                                            i,
+                                            crate::export::tiff_compression_label(i),
+                                        );
+                                    }
+                                });
+                        });
                     }
                     if st.format == 3 || st.format == 6 {
                         ui.add(
@@ -6753,6 +6803,14 @@ fn export_range_fields(app: &App, ui: &mut Ui, st: &mut ExportState) {
     let n = st.page_indexes(count, current).len();
     if n > 1 && st.script.is_none() {
         let ext = EXPORT_FORMATS[st.format.min(EXPORT_FORMATS.len() - 1)].1;
+        // A file a page for the formats that hold them all (#4875).
+        if st.one_file_can_hold_the_pages(ext) {
+            ui.checkbox(&mut st.separate_pages, tr("dialog.export_separate_pages"))
+                .rich_tip(pair(
+                    "dialog.export_separate_pages",
+                    "dialog.export_separate_pages_desc",
+                ));
+        }
         let key = if st.one_file_holds_the_pages(ext) {
             "dialog.export_pages_in_one_file"
         } else {
@@ -7535,12 +7593,14 @@ fn booklet_fields(ui: &mut Ui, st: &mut PrintState) {
 
 fn booklet_rows(ui: &mut Ui, st: &mut PrintState) {
     // Pages on each side of the sheet: one fold, or a large sheet folded
-    // into a signature of 8, 16 or 32 pages (#3380, #4279).
+    // into a signature of 8 to 128 pages (#3380, #4279, #4877).
     let ups = [
         "print.booklet_up_2",
         "print.booklet_up_4",
         "print.booklet_up_8",
         "print.booklet_up_16",
+        "print.booklet_up_32",
+        "print.booklet_up_64",
     ];
     ui.label(tr("print.booklet_up"))
         .rich_tip(crate::ui::tips::keyed("print.booklet_up"));
@@ -7772,6 +7832,9 @@ fn print_dialog(app: &mut App, ctx: &Context, st: &mut PrintState, close: &mut b
                 .clicked()
             {
                 app.print_preview(Some(st.clone()));
+                if let Some(pv) = app.print_preview.as_mut() {
+                    pv.back_to_print = true;
+                }
                 *close = true;
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -10772,6 +10835,8 @@ pub(crate) mod tests {
             Dialog::Formula(Default::default()),
             Dialog::TransformEach(Default::default()),
             Dialog::Flare(Default::default()),
+            Dialog::Calendar(Default::default()),
+            Dialog::Impact(Default::default()),
             Dialog::Serials(Default::default()),
             Dialog::Chart(Default::default()),
             Dialog::Pins(Default::default()),
@@ -11883,6 +11948,14 @@ mod booklet_fields_tests {
         let o = crate::export::print_layout(&app, &st, app.doc());
         assert_eq!(o.booklet.up, 16);
         assert_eq!(crate::imposition::booklet_info(6, &o.booklet).sheets, 1);
+        // 32 and 64 a side (#4877).
+        for (i, up, key) in [(4, 32, "print.booklet_up_32"), (5, 64, "print.booklet_up_64")] {
+            st.booklet_up = i;
+            let texts = run(&mut st, Vec::new());
+            assert!(has(&texts, &tr(key)), "{key}");
+            let o = crate::export::print_layout(&app, &st, app.doc());
+            assert_eq!(o.booklet.up, up);
+        }
     }
 
     /// The summary under the sketch counts the pages that print, not the

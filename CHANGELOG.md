@@ -7,6 +7,24 @@ full, row-by-row status.
 ## Unreleased
 
 - Options > Global > Printing: "Current page only" makes the Print dialog start on Current page instead of all pages (#4957).
+- Selection: a click near a long curve tests only the segments whose control points come within the pick distance, and stops at the first close enough; nearest points skip segments farther than the best found (#4930).
+- Contour tool: dragging a contour guide past many curves looks only at outline parts inside the pick radius and nearer than the best found so far (#4931).
+- Pick tool: the first-node marks of long curves are read from the subpath starts without listing every node (#4928).
+- Shape tool: on curves with many nodes, markers and outline pieces off the canvas are not drawn, chosen nodes are looked up in a set, the node under the pointer is found without copying the curve, and a drag of many nodes moves the curve once per pointer move (#4929).
+- Import: the check whether a single outline crosses itself sweeps its segments by their boxes instead of testing every pair, and checks outlines of up to 200,000 segments (#4926).
+- Variable-width and brush outlines: a kept outline band is handed over without copying, and its key takes about 2.5 times less time (#4927).
+- Object > Insert > Impact Lines: rays round an empty middle or parallel speed lines as one filled curve, with the number of rays, size, width, random length and width variation, tapered or even rays, rotation and colour (#4850).
+- .cdr: text fitted to a curve and stretched sideways follows the curve on the page with its letters unstretched, sitting where the file has them (#4818).
+- .cdr: a tinted grayscale lens opens as that lens, in its colour, instead of a solid object over the drawing (#4252).
+- .cdr: an empty line takes the size set for it, not the size of the letters before it; the same goes for an empty last line in any text (#4907).
+- .cdr: paragraph text frames saved by TraceDraw open in TraceDraw again as frames, still linked from frame to frame; other programs see the text lines as before (#4716, #3324).
+- .cdr import: less free memory never lets a file's pictures decode larger; only an unknown reading counts as 2 GiB free (#4899).
+- Print: booklets with 32 and 64 pages on each side of the sheet, folded into signatures of 64 and 128 pages (#4877).
+- Print Preview opened from the Print dialog goes back to it on Close, with the choices made in the preview (#4531).
+- Import: while placing, Enter centers the import on the page and Space keeps it where the file has it; the Shelf's item menu and Alt+double click place an item where it was when it went on the Shelf (#4532).
+- Export: "Export pages to separate files" writes each page of a PDF, PostScript or other multi-page format to a file of its own, numbered by page (#4875).
+- TIFF export: a Compression choice (None, LZW, ZIP; LZW at first), the export resolution recorded in the file, and Transparent background offered for TIFF too (#4802).
+- Object > Insert > Calendar: a year or a single month made of tables, with the months across, the first day of the week, the language of the names, the cell and text size, the font and the colour of Sundays (and Saturdays) (#4662).
 - Canvas: objects let go after a move draw again only the part of the page they left and the part they cover now, when nothing else changed and each paints inside its box, instead of the whole page (#4556).
 - Canvas: each frame of a live drag of small objects draws only the part they covered in the frame shown and the part they cover now, objects above them included, instead of the whole frame (#4483).
 - Canvas: the picture reaches a little past the canvas on every side, so the edge a short pan uncovers is sharp at once instead of the small backdrop (#4291).
@@ -29,6 +47,12 @@ full, row-by-row status.
 - Dialogs: a dialog whose height changes with its options (Export) keeps its title bar in place and grows or shrinks at the bottom, instead of jumping as it was centred again (#4879).
 - Shape Builder with an angled grid (isometric and the like): a cell's subdivisions cut the objects only while the window shows them; hidden, they made parts along lines that were not there (#4853, #4855).
 - Colour Eyedropper: Shift pressed and let go on its own switches between Select and Apply; Shift held while clicking still puts the colour on the outline (#4723).
+- File > Open: several PDF files picked together all open, each waiting until the question how to read the one before's text is answered; the second question took the first one's place, so only one PDF opened (#4954).
+- Tables: the table property bar has top, center and bottom alignment for the selected cells, beside left, center and right (#4915).
+- Properties > Outline: the built-in arrowheads' names are in the interface language (#4932).
+- Font Manager on Linux: in the Flatpak, Install for Me puts the fonts in the user's own font folder, where every program finds them, not in the app's folder under ~/.var/app (#4937).
+- Quick Silhouette Trace: the silhouette is traced as Line Art traces, smooth curves with few nodes, not the stepped outline of the pixels (#4911).
+- Palettes panel: in a narrow panel the rows of the selected bar go on a line of their own instead of over the swatch size's name (#4936).
 
 ## 0.57.1 (2026-12-02)
 
