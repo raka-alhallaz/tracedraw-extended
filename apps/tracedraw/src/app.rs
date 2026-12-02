@@ -1508,6 +1508,8 @@ pub struct App {
     pub last_flare: crate::ui::flare::Flare,
     /// Object > Insert > Calendar's settings, for the next one (#4662).
     pub last_calendar: crate::ui::calendar::Calendar,
+    /// Object > Insert > Impact Lines' settings (#4850).
+    pub last_impact: crate::ui::impact::Impact,
     /// The Serial Numbers settings used last.
     pub last_serials: crate::ui::serials::Serials,
     /// The settings of the chart inserted last.
@@ -1800,6 +1802,11 @@ pub struct App {
     pub dialog_return: Option<Box<crate::ui::dialogs::Dialog>>,
     /// The Import PDF question was answered for the file about to be read.
     pub pdf_text_chosen: bool,
+    /// Files picked together in File > Open still to open, each once the
+    /// dialog the one before asked (a PDF's text question) is answered
+    /// (#4954: the second PDF's question took the place of the first's,
+    /// so only one of several PDFs opened).
+    pub open_queue: std::collections::VecDeque<PathBuf>,
     /// The PDF about to be opened comes in as pictures (#2570).
     pub pdf_open_picture: Option<crate::ui::pdf_import_dialog::PdfOpenPicture>,
     /// The pictures of the PDF just opened that came in smaller than the
@@ -3719,6 +3726,7 @@ impl App {
             last_transform_each: Default::default(),
             last_flare: Default::default(),
             last_calendar: Default::default(),
+            last_impact: Default::default(),
             last_serials: Default::default(),
             last_chart: None,
             blend_steps: 20,
@@ -3845,6 +3853,7 @@ impl App {
             pending_text_link: None,
             dialog_return: None,
             pdf_text_chosen: false,
+            open_queue: Default::default(),
             pdf_open_picture: None,
             pdf_shrunk: Vec::new(),
             open_limits: None,
@@ -10015,11 +10024,28 @@ impl App {
     /// File > Open: several files can be picked at once (Ctrl or Shift
     /// in the dialog), each opening in a tab of its own (#4496).
     pub fn open_dialog(&mut self) {
-        Self::open_file_dialog().pick_files(self, |app, paths| {
-            for p in paths {
-                app.open_path(p);
-            }
-        });
+        Self::open_file_dialog().pick_files(self, |app, paths| app.open_paths_in_turn(paths));
+    }
+
+    /// Open `paths` one after the other: each waits until the dialog the
+    /// one before asked is answered (#4954).
+    pub fn open_paths_in_turn(&mut self, paths: Vec<PathBuf>) {
+        self.open_queue.extend(paths);
+        self.open_next_queued();
+    }
+
+    /// Open the next file picked together when no dialog is waiting for
+    /// an answer; true when one was opened.
+    pub fn open_next_queued(&mut self) -> bool {
+        let mut opened = false;
+        while !self.closing_all && matches!(self.dialog, crate::ui::dialogs::Dialog::None) {
+            let Some(p) = self.open_queue.pop_front() else {
+                break;
+            };
+            self.open_path(p);
+            opened = true;
+        }
+        opened
     }
 
     /// File > Open's dialog. Pictures are among what it opens, each a new
