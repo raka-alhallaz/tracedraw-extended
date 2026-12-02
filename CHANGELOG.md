@@ -7,6 +7,11 @@ full, row-by-row status.
 ## Unreleased
 
 - Performance: the colour parts of a multicolour text share one shaping instead of shaping the whole text once per colour, and the merged outline a text's stroke runs along is kept by its exact page geometry instead of being merged on every render (#4953).
+- Break Apart: the pieces of a contour group stay where the group was in the stacking order, below the objects that were above it, instead of moving to the front (#4948).
+- Grid: on a page with a background colour the grid is drawn over the page, so it no longer disappears inside the page (#4914).
+- Options > Pick Tool: a "Pick text only on its letters" box; when it is on, a click in the hole of a letter or between letters picks the object below the text (#4956).
+- Export: when each page goes to its own file, "Name files with page names" names each file after its page; pages with no name keep the numbered name (#4674).
+- Guides panel: the presets and user defined guidelines (margins, columns, a grid with rows, columns and gaps) from Document Setup, to add several guidelines at once (#4939).
 - Selection: a click near a long curve tests only the segments whose control points come within the pick distance, and stops at the first close enough; nearest points skip segments farther than the best found (#4930).
 - Contour tool: dragging a contour guide past many curves looks only at outline parts inside the pick radius and nearer than the best found so far (#4931).
 - Pick tool: the first-node marks of long curves are read from the subpath starts without listing every node (#4928).
