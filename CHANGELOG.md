@@ -6,6 +6,7 @@ full, row-by-row status.
 
 ## Unreleased
 
+- Performance: the box of an empty paragraph frame is its frame, with no second request to the text engine for an outline that has nothing in it; the engine counts the layouts it makes, to measure a cold page's bounds preparation (#4952).
 - Canvas: objects let go after a move draw again only the part of the page they left and the part they cover now, when nothing else changed and each paints inside its box, instead of the whole page (#4556).
 - Canvas: each frame of a live drag of small objects draws only the part they covered in the frame shown and the part they cover now, objects above them included, instead of the whole frame (#4483).
 - Canvas: the picture reaches a little past the canvas on every side, so the edge a short pan uncovers is sharp at once instead of the small backdrop (#4291).
