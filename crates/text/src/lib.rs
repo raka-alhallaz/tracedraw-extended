@@ -153,6 +153,15 @@ pub fn add_font_data(data: Vec<u8>) -> bool {
     }
 }
 
+static LAYOUTS_RUN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// How many text layouts the engine has made in this process (#4952): the
+/// number a cold page's bounds preparation can be measured by, laid out
+/// frames counted before the first band is drawn.
+pub fn layouts_run() -> usize {
+    LAYOUTS_RUN.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// The process-wide font system; loads system fonts on first use.
 pub fn fonts() -> &'static FontSystem {
     SYSTEM.get_or_init(FontSystem::load)
@@ -4703,6 +4712,7 @@ impl FontSystem {
     }
 
     fn layout_with(&self, req: &TextRequest, collect: bool, fitted_only: bool) -> TextLayout {
+        LAYOUTS_RUN.fetch_add(1, Ordering::Relaxed);
         if req.para.type_block && req.frame.is_some() && req.on_path.is_none() {
             if let Some((spans, para)) = self.type_block(req) {
                 let block = TextRequest {
@@ -7624,6 +7634,46 @@ mod tests {
         };
         let kept = fonts().bounds_cached(&req).expect("a box");
         assert!(near(kept, fonts().outline_cached(&req).bounding_box()));
+    }
+
+    /// An empty paragraph frame is measured as empty: its box is its frame
+    /// (turned or not), and the engine counts the layouts it makes (#4952).
+    #[test]
+    fn empty_paragraph_frame_is_measured_as_its_frame() {
+        use tracedraw_core::document::text_outline::{measure, Measured};
+        install();
+        let Some(family) = fonts().families().into_iter().next() else {
+            return;
+        };
+        let mut s = tracedraw_core::Shape::new(
+            tracedraw_core::ShapeId(2),
+            tracedraw_core::ShapeKind::Text {
+                spans: vec![TextSpan::new("", &family, 12.0)],
+                origin: Point::new(10.0, 20.0),
+                frame: Some(Size::new(40.0, 15.0)),
+                align: Default::default(),
+                para: Default::default(),
+                on_path: None,
+            },
+        );
+        let tracedraw_core::ShapeKind::Text { spans, para, frame, .. } = &s.kind else {
+            unreachable!()
+        };
+        let req = TextRequest {
+            spans,
+            frame: *frame,
+            align: Default::default(),
+            para,
+            on_path: None,
+        };
+        assert_eq!(measure(&req), Some(Measured::Empty));
+        let before = layouts_run();
+        let b = s.bounds();
+        assert!(layouts_run() >= before);
+        assert_eq!((b.x0, b.y0, b.x1, b.y1), (10.0, 20.0, 50.0, 35.0));
+        s.transform = Affine::translate((5.0, 5.0)) * Affine::rotate(0.5);
+        let want = (s.transform * Rect::new(10.0, 20.0, 50.0, 35.0).to_path(0.01)).bounding_box();
+        assert_eq!(s.bounds(), want);
     }
     use tracedraw_core::geometry::Size;
 

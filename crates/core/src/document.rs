@@ -52,6 +52,28 @@ pub mod text_outline {
         BOUNDER.get().and_then(|f| f(req))
     }
 
+    /// What the text engine measured for a text object (#4952).
+    #[derive(Debug, Clone, Copy, PartialEq)]
+    pub enum Measured {
+        /// Laid out, and nothing is drawn: there is no outline to ask for.
+        Empty,
+        /// Laid out; the box of the outline.
+        Box(crate::geometry::Rect),
+    }
+
+    /// [`bounds`] told apart: `None` when no text engine is registered
+    /// (the outline cannot be had either), `Some(Measured::Empty)` for an
+    /// outline with nothing in it. Callers that fell back to the outline
+    /// whenever [`bounds`] said `None` asked the engine a second time for
+    /// an empty paragraph frame.
+    pub fn measure(req: &TextRequest) -> Option<Measured> {
+        let f = BOUNDER.get()?;
+        Some(match f(req) {
+            Some(r) => Measured::Box(r),
+            None => Measured::Empty,
+        })
+    }
+
     /// One laid-out line: the characters it holds (indexes in the
     /// concatenated span text, the newline ending a paragraph left out)
     /// and where it starts (x and baseline, mm, frame top at y = 0, y up).
@@ -5618,7 +5640,7 @@ impl Shape {
     /// for other objects. Asking for the outline itself copies all of its
     /// points, which in a drawing of long, large text took most of every
     /// frame: the box is asked for many times a frame (#802).
-    fn text_bounds(&self) -> Option<Rect> {
+    fn text_bounds(&self) -> TextBox {
         let ShapeKind::Text {
             spans,
             origin,
@@ -5628,7 +5650,7 @@ impl Shape {
             on_path,
         } = &self.kind
         else {
-            return None;
+            return TextBox::Unknown;
         };
         let req = text_outline::TextRequest {
             spans,
@@ -5645,14 +5667,23 @@ impl Shape {
         let m = self.transform * local;
         let [a, b, c, d, _, _] = m.as_coeffs();
         let scale = a.abs().max(d.abs()).max(1e-12);
+        // Measured before the turn is looked at: an empty outline is
+        // empty however it is placed, and needs no second request (#4952).
+        let r = match text_outline::measure(&req) {
+            None => return TextBox::Unknown,
+            Some(text_outline::Measured::Empty) => return TextBox::Empty,
+            Some(text_outline::Measured::Box(r)) => r,
+        };
         if b.abs() > 1e-12 * scale || c.abs() > 1e-12 * scale {
-            return None;
+            return TextBox::Unknown;
         }
-        let r = text_outline::bounds(&req)?;
         let (p, q) = (m * Point::new(r.x0, r.y0), m * Point::new(r.x1, r.y1));
         let out = Rect::from_points(p, q);
-        (out.x0.is_finite() && out.y0.is_finite() && out.x1.is_finite() && out.y1.is_finite())
-            .then_some(out)
+        if out.x0.is_finite() && out.y0.is_finite() && out.x1.is_finite() && out.y1.is_finite() {
+            TextBox::Box(out)
+        } else {
+            TextBox::Unknown
+        }
     }
 
     pub fn bounds(&self) -> Rect {
@@ -5761,8 +5792,12 @@ impl Shape {
                     origin.y + f.height.max(0.0),
                 );
                 let fb = (self.transform * frame.to_path(0.01)).bounding_box();
-                if let Some(tb) = self.text_bounds() {
-                    return tb.union(fb);
+                match self.text_bounds() {
+                    TextBox::Box(tb) => return tb.union(fb),
+                    // Nothing drawn: the frame alone, with no second
+                    // request for the outline (#4952).
+                    TextBox::Empty => return fb,
+                    TextBox::Unknown => {}
                 }
                 let path = self.page_path();
                 if path.elements().is_empty() {
@@ -5771,9 +5806,11 @@ impl Shape {
                     path.bounding_box().union(fb)
                 }
             }
-            ShapeKind::Text { .. } => self
-                .text_bounds()
-                .unwrap_or_else(|| self.page_path().bounding_box()),
+            ShapeKind::Text { .. } => match self.text_bounds() {
+                TextBox::Box(r) => r,
+                TextBox::Empty => BezPath::new().bounding_box(),
+                TextBox::Unknown => self.page_path().bounding_box(),
+            },
             ShapeKind::Path { path, .. } => path_bounds_under(path, self.transform),
             // A rectangle, a whole ellipse, a bitmap, a table or a
             // symbol's box is known without an outline; a move, scale or
@@ -5812,6 +5849,17 @@ impl Shape {
             _ => None,
         }
     }
+}
+
+/// What [`Shape::text_bounds`] found out about a text object (#4952).
+enum TextBox {
+    /// The page box of the outline.
+    Box(Rect),
+    /// Laid out, nothing is drawn.
+    Empty,
+    /// Not known without the outline itself: no text engine, a turned or
+    /// skewed object, or a box that is not finite.
+    Unknown,
 }
 
 /// The box of `path` placed by `t`, the same as
