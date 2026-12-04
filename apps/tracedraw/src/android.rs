@@ -94,7 +94,7 @@ fn android_main(app: AndroidApp) {
     let first_start = crate::settings::Settings::path().is_some_and(|p| !p.exists());
     let mut settings = crate::settings::Settings::load();
     if first_start {
-        settings.workspace = crate::app::Workspace::Standard.id().into();
+        settings.workspace = crate::app::Workspace::Default.id().into();
         settings.save();
     }
     crate::i18n::set_language(crate::i18n::startup_language_here(&settings.language));
