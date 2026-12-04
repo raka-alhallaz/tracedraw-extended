@@ -180,6 +180,7 @@ pub(crate) fn clipboard_events(events: &[egui::Event]) -> (bool, bool, Option<St
     out
 }
 
+
 /// The modifiers when a paste event arrived, before later key releases in
 /// the same frame. Shift+Insert is a normal paste, not a pointer paste.
 fn paste_event_modifiers(events: &[egui::Event], fallback: Modifiers) -> Modifiers {
@@ -240,6 +241,7 @@ pub(crate) fn paste_without_text(events: &[egui::Event], seen: &mut bool) -> Opt
     }
     out
 }
+
 
 thread_local! {
     /// A right button pressed while the left one is held, reported by the
@@ -5805,7 +5807,7 @@ impl App {
                 modifiers
             }
         };
-        let presses: Vec<(Key, Modifiers)> = input
+        let mut presses: Vec<(Key, Modifiers)> = input
             .events
             .iter()
             .flat_map(|e| match e {
@@ -5831,7 +5833,7 @@ impl App {
             })
             .flatten()
             .collect();
-        let first_presses: Vec<(Key, Modifiers)> = input
+        let mut first_presses: Vec<(Key, Modifiers)> = input
             .events
             .iter()
             .filter_map(|e| match e {
@@ -5845,6 +5847,23 @@ impl App {
                 _ => None,
             })
             .collect();
+        // On Android with a physical keyboard, single-key presses without
+        // Ctrl/Alt/Shift are routed through IME as Event::Text instead of
+        // Event::Key. Map them back to Key presses when not typing text.
+        if !ctx.egui_wants_keyboard_input() {
+            for e in &input.events {
+                if let egui::Event::Text(text) = e {
+                    if let Some((key, mods)) = text_shortcut_key(text) {
+                        if !presses.iter().any(|(k, _)| *k == key) {
+                            presses.push((key, mods));
+                        }
+                        if !first_presses.iter().any(|(k, _)| *k == key) {
+                            first_presses.push((key, mods));
+                        }
+                    }
+                }
+            }
+        }
         let matches = |presses: &[(Key, Modifiers)], k: Key, m: Modifiers| {
             presses.iter().any(|(key, mods)| {
                 *key == k
@@ -7318,4 +7337,28 @@ fn letters_path(app: &App, s: &tracedraw_core::Shape) -> tracedraw_core::geometr
     }
     out
 }
+
+/// Maps a single-character `Event::Text` to `(Key, Modifiers)` for platforms
+/// (such as Android with a physical keyboard) that route plain key presses
+/// through IME text input instead of `Event::Key`.
+fn text_shortcut_key(text: &str) -> Option<(Key, Modifiers)> {
+    let mut chars = text.chars();
+    let ch = chars.next()?;
+    if chars.next().is_some() {
+        return None;
+    }
+    match ch {
+        'a'..='z' => {
+            let name = [ch.to_ascii_uppercase() as u8];
+            Key::from_name(std::str::from_utf8(&name).ok()?).map(|k| (k, Modifiers::NONE))
+        }
+        'A'..='Z' => {
+            let name = [ch as u8];
+            Key::from_name(std::str::from_utf8(&name).ok()?).map(|k| (k, Modifiers::SHIFT))
+        }
+        '0'..='9' => Key::from_name(text).map(|k| (k, Modifiers::NONE)),
+        _ => None,
+    }
+}
+
 
