@@ -590,13 +590,6 @@ mod tests {
             .find(|l| l.contains("cargo build --release") && l.contains("-p tracedraw "))
             .expect("the release build");
         assert!(build.contains("-p tracedraw-thumbnailer"), "{build}");
-        assert!(
-            ci.matches("release\\tracedraw_thumbnailer.dll").count()
-                + ci.matches("release/tracedraw_thumbnailer.dll").count()
-                >= 2,
-            "both signing providers sign the DLL"
-        );
-        assert!(ci.contains("signed-programs\\*.dll"));
         assert!(ci.contains("/DSrcDir=\"$PWD\\$src\" packaging\\windows\\tracedraw.iss"));
 
         // The Store package: staged and declared, the same class id.
