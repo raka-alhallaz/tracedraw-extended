@@ -5778,6 +5778,10 @@ impl App {
             return;
         }
         let input = ctx.input(|i| i.clone());
+        #[cfg(target_os = "android")]
+        if let Some(dbg) = crate::android::keyboard::take_debug_status() {
+            self.status = dbg;
+        }
         // Each key press with the modifiers held when it happened (a quick
         // Ctrl+E can be released before the frame that sees it). Shortcuts
         // match the modifiers exactly, so Ctrl+Shift+Z is not also Ctrl+Z;

@@ -751,6 +751,11 @@ pub mod keyboard {
     }
 
     static PHYSICAL_KEYS: std::sync::Mutex<Vec<egui::Event>> = std::sync::Mutex::new(Vec::new());
+    static LAST_KEY_DEBUG: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+
+    pub fn take_debug_status() -> Option<String> {
+        LAST_KEY_DEBUG.lock().ok().and_then(|mut s| s.take())
+    }
 
     pub fn take_physical_keys(raw_input: &mut egui::RawInput) {
         if let Ok(mut q) = PHYSICAL_KEYS.lock() {
@@ -764,6 +769,9 @@ pub mod keyboard {
         ch: jint,
         shift: jni::sys::jboolean,
     ) {
+        if let Ok(mut d) = LAST_KEY_DEBUG.lock() {
+            *d = Some(format!("pk: ch={} shift={}", ch, shift));
+        }
         let Some(c) = char::from_u32(ch as u32) else {
             return;
         };
@@ -781,7 +789,7 @@ pub mod keyboard {
         let Some(key) = key else {
             return;
         };
-        let modifiers = if shift != 0 {
+        let modifiers = if shift {
             egui::Modifiers::SHIFT
         } else {
             egui::Modifiers::NONE
@@ -794,9 +802,6 @@ pub mod keyboard {
                 repeat: false,
                 modifiers,
             });
-        }
-        if let Some(ctx) = CONTEXT.get() {
-            ctx.request_repaint();
         }
     }
 
