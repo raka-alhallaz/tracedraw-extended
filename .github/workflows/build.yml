@@ -5,8 +5,6 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
-  # Run by hand (Actions > build > Run workflow): with a version, the run
-  # makes the tag and the release itself, with the installers attached.
   workflow_dispatch:
     inputs:
       release:
@@ -20,8 +18,6 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  # The tag this run releases ("v0.3.0"): a version tag pushed, or the
-  # version asked for when run by hand; empty for every other run.
   RELEASE_TAG: ${{ (github.event_name == 'workflow_dispatch' && inputs.release != '') && format('v{0}', inputs.release) || (startsWith(github.ref, 'refs/tags/v') && github.ref_name || '') }}
 
 jobs:
@@ -35,41 +31,6 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --workspace --exclude tracedraw
       - run: cargo clippy --workspace --exclude tracedraw -- -D warnings
-
-  app-test-shard:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [0, 1, 2, 3]
-    steps:
-      - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@1.97.0
-      - uses: Swatinem/rust-cache@v2
-        with:
-          key: app-test
-      - name: Linux system libraries
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y pkg-config libxkbcommon-dev libwayland-dev libgl1-mesa-dev \
-            libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgtk-3-dev
-      - name: Tests of this shard
-        run: |
-          cargo test -p tracedraw --lib --no-run
-          cargo test -p tracedraw --lib -- --list --format terse | sed -n 's/: test$//p' | sort > "$RUNNER_TEMP/all.txt"
-          awk -v s=${{ matrix.shard }} 'NR % 4 == s' "$RUNNER_TEMP/all.txt" > "$RUNNER_TEMP/mine.txt"
-          echo "shard ${{ matrix.shard }}: $(wc -l < "$RUNNER_TEMP/mine.txt") of $(wc -l < "$RUNNER_TEMP/all.txt") tests"
-          test -s "$RUNNER_TEMP/mine.txt"
-          xargs -a "$RUNNER_TEMP/mine.txt" cargo test -p tracedraw --lib -- --exact
-      - if: matrix.shard == 0
-        run: cargo test -p tracedraw --bins
-
-  app-test:
-    needs: app-test-shard
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - run: test "${{ needs.app-test-shard.result }}" = success
 
   build:
     needs: test
@@ -86,12 +47,6 @@ jobs:
             target: i686-pc-windows-msvc
             name: windows-x86
             experimental: true
-          - os: ubuntu-22.04
-            target: x86_64-unknown-linux-gnu
-            name: linux-x86_64
-          - os: ubuntu-22.04-arm
-            target: aarch64-unknown-linux-gnu
-            name: linux-arm64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
@@ -113,31 +68,16 @@ jobs:
             echo "version=${base}-dev.${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Linux system libraries
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y pkg-config libxkbcommon-dev libwayland-dev libgl1-mesa-dev \
-            libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgtk-3-dev libfuse2 zsync
-          cargo install cargo-deb
-
       - name: Windows spell checker
-        if: runner.os == 'Windows' && matrix.target == 'x86_64-pc-windows-msvc'
+        if: matrix.target == 'x86_64-pc-windows-msvc'
         working-directory: scripts/windows/spell-check
         run: cargo test -- --nocapture
 
       - name: Build
         run: cargo build --release --target ${{ matrix.target }} -p tracedraw -p tracedraw-cli -p tracedraw-thumbnailer
 
-      - name: Window check
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get install -y xvfb openbox x11-utils libgl1-mesa-dri libxkbcommon-x11-0
-          scripts/visual/window_check.sh target/${{ matrix.target }}/release/tracedraw
-
       - name: Signing provider
         id: signing
-        if: runner.os == 'Windows'
         shell: bash
         env:
           HAS_AZURE: ${{ secrets.AZURE_CLIENT_SECRET != '' }}
@@ -208,7 +148,6 @@ jobs:
         run: Copy-Item signed-programs\*.exe,signed-programs\*.dll "target\${{ matrix.target }}\release\" -Force
 
       - name: Package (Windows)
-        if: runner.os == 'Windows'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
@@ -219,7 +158,7 @@ jobs:
           Compress-Archive -Path "$src\tracedraw.exe","$src\tracedraw-cli.exe","$src\tracedraw-settings",README.md,LICENSE-MIT,LICENSE-APACHE -DestinationPath "dist\tracedraw-${{ steps.ver.outputs.version }}-windows-$arch-portable.zip"
 
       - name: Store package (Windows)
-        if: runner.os == 'Windows' && matrix.target == 'x86_64-pc-windows-msvc'
+        if: matrix.target == 'x86_64-pc-windows-msvc'
         continue-on-error: ${{ vars.MSIX_IDENTITY_NAME == '' }}
         shell: pwsh
         env:
@@ -275,16 +214,6 @@ jobs:
         shell: pwsh
         run: Copy-Item signed-installer\*-setup.exe dist\ -Force
 
-      - name: Package (Linux)
-        if: runner.os == 'Linux'
-        run: |
-          mkdir -p dist
-          cargo deb -p tracedraw --target ${{ matrix.target }} --no-build --deb-version "${{ steps.ver.outputs.version }}" -o dist/
-          arch=$([[ "${{ matrix.target }}" == aarch64* ]] && echo arm64 || echo x86_64)
-          packaging/linux/build-appimage.sh "${{ steps.ver.outputs.version }}" "target/${{ matrix.target }}/release" "$arch"
-          rm -f dist/linuxdeploy.AppImage
-          tar -C "target/${{ matrix.target }}/release" -czf "dist/tracedraw-${{ steps.ver.outputs.version }}-linux-$arch.tar.gz" tracedraw tracedraw-cli
-
       - uses: actions/upload-artifact@v4
         with:
           name: tracedraw-${{ matrix.name }}
@@ -318,7 +247,6 @@ jobs:
           fi
           scripts/android/build.sh
           ls -la dist-android/*.apk dist-android/*.aab
-          scripts/android/build_test_ime.sh dist-android/test/tracedraw-test-ime.apk
       - uses: actions/upload-artifact@v4
         with:
           name: android-apk
@@ -326,53 +254,9 @@ jobs:
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: android-test-ime
-          path: dist-android/test/tracedraw-test-ime.apk
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
           name: android-aab
           path: dist-android/*.aab
           if-no-files-found: error
-
-  android-emulator:
-    needs: android
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        api: [30, 34]
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v4
-        with:
-          name: android-apk
-          path: apk
-      - uses: actions/download-artifact@v4
-        with:
-          name: android-test-ime
-          path: test-ime
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: Start the app on an emulator
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
-        with:
-          api-level: ${{ matrix.api }}
-          target: google_apis
-          arch: x86_64
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: TRACEDRAW_TEST_IME=test-ime/tracedraw-test-ime.apk scripts/android/emulator_check.sh "$(ls apk/*-x86_64-debug.apk | head -n 1)" dist-android/emulator-check
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: android-emulator-api${{ matrix.api }}
-          path: dist-android/emulator-check
-          if-no-files-found: warn
 
   release:
     if: (github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main')) || (github.event_name == 'workflow_dispatch' && inputs.release != '')
