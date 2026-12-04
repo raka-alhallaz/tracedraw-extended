@@ -3428,7 +3428,7 @@ impl Settings {
     /// as it was for them and for the tests.
     pub fn first_run() -> Settings {
         Settings {
-            theme: crate::theme::Theme::Dark.id().to_string(),
+            theme: crate::theme::Theme::Light.id().to_string(),
             colored_icons: true,
             ..Settings::default()
         }
