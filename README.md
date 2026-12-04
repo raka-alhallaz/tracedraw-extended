@@ -2,7 +2,7 @@
   <img src="assets/icon/tracedraw-256.png" alt="TraceDraw" width="120">
 </p>
 
-<h1 align="center">TraceDraw</h1>
+<h1 align="center">TraceDraw Extended</h1>
 
 <p align="center">
   <b>Vector illustration, page layout and print; an open-source, clean-room vector editor written from scratch in pure Rust.</b><br>
@@ -12,30 +12,13 @@
 
 <p align="center">
   <img alt="Written in Rust" src="https://img.shields.io/badge/written%20in-Rust-b7410e?style=flat-square&logo=rust">
-  <img alt="Windows, macOS, Linux and the browser" src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux%20%C2%B7%20Web-native-1f6fc5?style=flat-square">
   <img alt="License: MIT or Apache-2.0" src="https://img.shields.io/badge/license-MIT%20or%20Apache--2.0-444444?style=flat-square">
-  <img alt="Status: alpha" src="https://img.shields.io/badge/status-alpha-d97706?style=flat-square">
-  <img alt="21 interface languages" src="https://img.shields.io/badge/interface-21%20languages-7b5cff?style=flat-square">
 </p>
 
 <p align="center">
-  <a href="https://github.com/tracedraw/tracedraw/releases"><b>Download</b></a> &middot;
-  <a href="https://apps.microsoft.com/detail/9P50L12VHF33">Microsoft Store</a>* &middot;
-  <a href="https://tracedraw.github.io/tracedraw/">Open it in the browser</a> &middot;
+  <a href="https://github.com/raka-alhallaz/tracedraw-extended/releases/tag/nightly"><b>Download</b> (Nightly Only)</a> &middot;
   <a href="docs/features.md">Feature status</a> &middot;
   <a href="CONTRIBUTING.md">Contribute</a>
-</p>
-
-<p align="center">
-  <a href="https://apps.microsoft.com/detail/9P50L12VHF33"><img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get it from Microsoft" width="200"></a>
-</p>
-
-<p align="center">
-  <sub>* The <a href="https://apps.microsoft.com/detail/9P50L12VHF33">Microsoft Store</a> version is signed and updates itself, but each version must pass the Store's certification first (hours to days), so it is often one or more releases behind the <a href="https://github.com/tracedraw/tracedraw/releases/latest">latest download</a>.</sub>
-</p>
-
-<p align="center">
-  <sub>Alpha: expect bugs. A <code>.cdr</code> file that does not open right? <a href="https://github.com/tracedraw/tracedraw/issues/new?template=cdr_file.yml">Send it in an issue</a>: sample files are what improves the reader most.</sub>
 </p>
 
 <br>
@@ -54,7 +37,6 @@
   <a href="#under-the-hood">Under the hood</a> &middot;
   <a href="#get-started">Get started</a> &middot;
   <a href="#help-wanted">Help wanted</a> &middot;
-  <a href="#downloads">Downloads</a>
 </p>
 
 <br>
