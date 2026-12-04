@@ -1149,6 +1149,8 @@ impl eframe::App for Shell {
         system_chars::take_into(raw_input);
         // What Android's on-screen keyboard typed (#1309).
         soft_keyboard::take_into(raw_input);
+        #[cfg(target_os = "android")]
+        crate::android::keyboard::take_physical_keys(raw_input);
         pen::filter_raw_input(ctx, raw_input);
         // A text box's right-click menu picked last frame (#3798).
         ui::text_field_menu::raw_input(raw_input);

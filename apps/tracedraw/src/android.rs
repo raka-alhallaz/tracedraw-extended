@@ -750,6 +750,56 @@ pub mod keyboard {
         });
     }
 
+    static PHYSICAL_KEYS: std::sync::Mutex<Vec<egui::Event>> = std::sync::Mutex::new(Vec::new());
+
+    pub fn take_physical_keys(raw_input: &mut egui::RawInput) {
+        if let Ok(mut q) = PHYSICAL_KEYS.lock() {
+            raw_input.events.append(&mut *q);
+        }
+    }
+
+    extern "system" fn native_physical_key(
+        _env: jni::EnvUnowned,
+        _this: jni::objects::JObject,
+        ch: jint,
+        shift: jni::sys::jboolean,
+    ) {
+        let Some(c) = char::from_u32(ch as u32) else {
+            return;
+        };
+        let key = match c {
+            'a'..='z' | 'A'..='Z' => {
+                let b = [c.to_ascii_uppercase() as u8];
+                std::str::from_utf8(&b).ok().and_then(egui::Key::from_name)
+            }
+            '0'..='9' => {
+                let b = [c as u8];
+                std::str::from_utf8(&b).ok().and_then(egui::Key::from_name)
+            }
+            _ => None,
+        };
+        let Some(key) = key else {
+            return;
+        };
+        let modifiers = if shift != 0 {
+            egui::Modifiers::SHIFT
+        } else {
+            egui::Modifiers::NONE
+        };
+        if let Ok(mut q) = PHYSICAL_KEYS.lock() {
+            q.push(egui::Event::Key {
+                key,
+                physical_key: Some(key),
+                pressed: true,
+                repeat: false,
+                modifiers,
+            });
+        }
+        if let Some(ctx) = CONTEXT.get() {
+            ctx.request_repaint();
+        }
+    }
+
     /// Bind the keyboard's native methods (on their own, so that the
     /// document picker's work whatever happens here).
     pub fn register_natives() {
@@ -778,6 +828,13 @@ pub mod keyboard {
                         jni_str!("nativeImeDelete"),
                         jni_str!("(II)V"),
                         native_ime_delete as *mut std::ffi::c_void,
+                    )
+                },
+                unsafe {
+                    jni::NativeMethod::from_raw_parts(
+                        jni_str!("nativePhysicalKey"),
+                        jni_str!("(IZ)V"),
+                        native_physical_key as *mut std::ffi::c_void,
                     )
                 },
             ];
