@@ -78,6 +78,7 @@ public class TraceDrawActivity extends NativeActivity {
     private native void nativeImeCompose(String text);
     private native void nativeImeCommit(String text);
     private native void nativeImeDelete(int before, int after);
+    private native void nativePhysicalKey(int ch, boolean shift);
 
     /** The view the on-screen keyboard types into. */
     private TextInputView textInput;
@@ -221,7 +222,7 @@ public class TraceDrawActivity extends NativeActivity {
                 && !event.isMetaPressed()) {
             int ch = event.getUnicodeChar(event.getMetaState());
             if (ch >= 32 && ch <= 126) {
-                nativeImeCommit(String.valueOf((char) ch));
+                nativePhysicalKey(ch, event.isShiftPressed());
                 return true;
             }
         }
