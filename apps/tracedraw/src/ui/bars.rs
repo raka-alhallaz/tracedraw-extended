@@ -258,7 +258,7 @@ impl Bar {
     pub fn default_dock(self) -> Dock {
         match self {
             Bar::Toolbox => Dock::Left,
-            Bar::Palette => Dock::Bottom,
+            Bar::Palette => Dock::Right,
             Bar::Status => Dock::Bottom,
             Bar::Standard
             | Bar::Property
@@ -564,7 +564,7 @@ impl Default for BarLayout {
             time_tracker: Dock::Top,
             floating_pos: Default::default(),
             rows: Default::default(),
-            locked: false,
+            locked: true,
             property_scroll: true,
             property_rows_kept: false,
             property_icons: false,
