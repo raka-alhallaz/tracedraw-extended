@@ -5859,14 +5859,17 @@ impl App {
         // Event::Key. Map them back to Key presses when not typing text.
         if !ctx.egui_wants_keyboard_input() {
             for e in &input.events {
-                if let egui::Event::Text(text) = e {
-                    if let Some((key, mods)) = text_shortcut_key(text) {
-                        if !presses.iter().any(|(k, _)| *k == key) {
-                            presses.push((key, mods));
-                        }
-                        if !first_presses.iter().any(|(k, _)| *k == key) {
-                            first_presses.push((key, mods));
-                        }
+                let text = match e {
+                    egui::Event::Text(text)
+                    | egui::Event::Ime(egui::ImeEvent::Commit(text)) => text,
+                    _ => continue,
+                };
+                if let Some((key, mods)) = text_shortcut_key(text) {
+                    if !presses.iter().any(|(k, _)| *k == key) {
+                        presses.push((key, mods));
+                    }
+                    if !first_presses.iter().any(|(k, _)| *k == key) {
+                        first_presses.push((key, mods));
                     }
                 }
             }
