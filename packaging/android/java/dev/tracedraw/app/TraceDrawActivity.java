@@ -214,6 +214,16 @@ public class TraceDrawActivity extends NativeActivity {
     private boolean keyboardWanted;
 
     @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            View decor = getWindow().getDecorView();
+            decor.requestApplyInsets();
+            readScreenInsets(decor);
+        }
+    }
+
+    @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (!keyboardWanted
                 && event.getAction() == KeyEvent.ACTION_DOWN
