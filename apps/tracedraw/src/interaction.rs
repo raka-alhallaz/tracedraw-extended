@@ -5826,7 +5826,14 @@ impl App {
                         .then(|| crate::shortcuts::browser_key_for(*key, *physical_key, modifiers))
                         .flatten()
                         .or_else(|| crate::shortcuts::mac_key_for(*key, modifiers))
-                        .map(|(m, k)| (k, m));
+                        .map(|(m, k)| (k, m))
+                        .or_else(|| {
+                            cfg!(target_os = "android")
+                                .then_some(*physical_key)
+                                .flatten()
+                                .filter(|pk| *pk != *key)
+                                .map(|pk| (pk, modifiers))
+                        });
                     [Some((*key, modifiers)), kept]
                 }
                 _ => [None, None],
