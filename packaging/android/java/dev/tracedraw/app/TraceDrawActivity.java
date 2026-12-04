@@ -33,6 +33,7 @@ import android.print.PrintManager;
 import android.os.Parcelable;
 import android.provider.OpenableColumns;
 import android.util.Log;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
@@ -210,6 +211,22 @@ public class TraceDrawActivity extends NativeActivity {
 
     /** Whether the editor wants the keyboard (shown or being shown). */
     private boolean keyboardWanted;
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (!keyboardWanted
+                && event.getAction() == KeyEvent.ACTION_DOWN
+                && !event.isCtrlPressed()
+                && !event.isAltPressed()
+                && !event.isMetaPressed()) {
+            int ch = event.getUnicodeChar(event.getMetaState());
+            if (ch >= 32 && ch <= 126) {
+                nativeCommit(String.valueOf((char) ch));
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
 
     /** How many times the keyboard is asked again when the system ignores the request. */
     private static final int SHOW_TRIES = 5;
