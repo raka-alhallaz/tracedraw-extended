@@ -76,77 +76,6 @@ jobs:
       - name: Build
         run: cargo build --release --target ${{ matrix.target }} -p tracedraw -p tracedraw-cli -p tracedraw-thumbnailer
 
-      - name: Signing provider
-        id: signing
-        shell: bash
-        env:
-          HAS_AZURE: ${{ secrets.AZURE_CLIENT_SECRET != '' }}
-          HAS_SIGNPATH: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
-          SIGN_NIGHTLY: ${{ vars.SIGN_NIGHTLY }}
-        run: |
-          provider=none
-          if [[ -n "$RELEASE_TAG" || ( "$GITHUB_EVENT_NAME" == push && "$SIGN_NIGHTLY" == true ) ]]; then
-            if [[ "$HAS_AZURE" == true ]]; then
-              provider=azure
-            elif [[ "$HAS_SIGNPATH" == true ]]; then
-              provider=signpath
-            fi
-          fi
-          echo "provider=$provider" >> "$GITHUB_OUTPUT"
-          echo "Windows code signing: $provider" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Sign the programs (Azure Artifact Signing)
-        if: steps.signing.outputs.provider == 'azure'
-        uses: azure/artifact-signing-action@v2
-        with:
-          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
-          endpoint: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
-          signing-account-name: ${{ vars.ARTIFACT_SIGNING_ACCOUNT }}
-          certificate-profile-name: ${{ vars.ARTIFACT_SIGNING_PROFILE }}
-          files: |
-            ${{ github.workspace }}\target\${{ matrix.target }}\release\tracedraw.exe
-            ${{ github.workspace }}\target\${{ matrix.target }}\release\tracedraw-cli.exe
-            ${{ github.workspace }}\target\${{ matrix.target }}\release\tracedraw_thumbnailer.dll
-          file-digest: SHA256
-          timestamp-rfc3161: http://timestamp.acs.microsoft.com
-          timestamp-digest: SHA256
-          description: TraceDraw
-          description-url: https://github.com/tracedraw/tracedraw
-
-      - name: Programs to sign (SignPath)
-        id: unsigned-programs
-        if: steps.signing.outputs.provider == 'signpath'
-        uses: actions/upload-artifact@v4
-        with:
-          name: unsigned-programs-${{ matrix.name }}
-          path: |
-            target/${{ matrix.target }}/release/tracedraw.exe
-            target/${{ matrix.target }}/release/tracedraw-cli.exe
-            target/${{ matrix.target }}/release/tracedraw_thumbnailer.dll
-          if-no-files-found: error
-          retention-days: 1
-
-      - name: Sign the programs (SignPath)
-        if: steps.signing.outputs.provider == 'signpath'
-        uses: signpath/github-action-submit-signing-request@v3
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
-          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
-          artifact-configuration-slug: programs
-          github-artifact-id: ${{ steps.unsigned-programs.outputs.artifact-id }}
-          wait-for-completion: true
-          wait-for-completion-timeout-in-seconds: 3600
-          output-artifact-directory: signed-programs
-
-      - name: Use the signed programs (SignPath)
-        if: steps.signing.outputs.provider == 'signpath'
-        shell: pwsh
-        run: Copy-Item signed-programs\*.exe,signed-programs\*.dll "target\${{ matrix.target }}\release\" -Force
-
       - name: Package (Windows)
         shell: pwsh
         run: |
@@ -156,63 +85,6 @@ jobs:
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DVersion=${{ steps.ver.outputs.version }} /DArch=$arch /DSrcDir="$PWD\$src" packaging\windows\tracedraw.iss
           Copy-Item -Recurse -Force packaging\windows\portable\tracedraw-settings "$src\tracedraw-settings"
           Compress-Archive -Path "$src\tracedraw.exe","$src\tracedraw-cli.exe","$src\tracedraw-settings",README.md,LICENSE-MIT,LICENSE-APACHE -DestinationPath "dist\tracedraw-${{ steps.ver.outputs.version }}-windows-$arch-portable.zip"
-
-      - name: Store package (Windows)
-        if: matrix.target == 'x86_64-pc-windows-msvc'
-        continue-on-error: ${{ vars.MSIX_IDENTITY_NAME == '' }}
-        shell: pwsh
-        env:
-          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
-          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
-          MSIX_PUBLISHER_NAME: ${{ vars.MSIX_PUBLISHER_NAME }}
-        run: packaging\windows\build-msix.ps1 -Version "${{ steps.ver.outputs.version }}" -SrcDir "target\${{ matrix.target }}\release"
-
-      - name: Sign the installer (Azure Artifact Signing)
-        if: steps.signing.outputs.provider == 'azure'
-        uses: azure/artifact-signing-action@v2
-        with:
-          azure-tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          azure-client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          azure-client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
-          endpoint: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
-          signing-account-name: ${{ vars.ARTIFACT_SIGNING_ACCOUNT }}
-          certificate-profile-name: ${{ vars.ARTIFACT_SIGNING_PROFILE }}
-          files-folder: ${{ github.workspace }}\dist
-          files-folder-filter: exe
-          file-digest: SHA256
-          timestamp-rfc3161: http://timestamp.acs.microsoft.com
-          timestamp-digest: SHA256
-          description: TraceDraw Setup
-          description-url: https://github.com/tracedraw/tracedraw
-
-      - name: Installer to sign (SignPath)
-        id: unsigned-installer
-        if: steps.signing.outputs.provider == 'signpath'
-        uses: actions/upload-artifact@v4
-        with:
-          name: unsigned-installer-${{ matrix.name }}
-          path: dist/*-setup.exe
-          if-no-files-found: error
-          retention-days: 1
-
-      - name: Sign the installer (SignPath)
-        if: steps.signing.outputs.provider == 'signpath'
-        uses: signpath/github-action-submit-signing-request@v3
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
-          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
-          artifact-configuration-slug: installer
-          github-artifact-id: ${{ steps.unsigned-installer.outputs.artifact-id }}
-          wait-for-completion: true
-          wait-for-completion-timeout-in-seconds: 3600
-          output-artifact-directory: signed-installer
-
-      - name: Use the signed installer (SignPath)
-        if: steps.signing.outputs.provider == 'signpath'
-        shell: pwsh
-        run: Copy-Item signed-installer\*-setup.exe dist\ -Force
 
       - uses: actions/upload-artifact@v4
         with:
@@ -234,10 +106,6 @@ jobs:
           key: android
       - name: Build
         env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_ABIS: arm64-v8a x86_64
         run: |
           export ANDROID_NDK_HOME="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
@@ -246,16 +114,11 @@ jobs:
             yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" >/dev/null
           fi
           scripts/android/build.sh
-          ls -la dist-android/*.apk dist-android/*.aab
+          ls -la dist-android/*.apk
       - uses: actions/upload-artifact@v4
         with:
           name: android-apk
           path: dist-android/*.apk
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: android-aab
-          path: dist-android/*.aab
           if-no-files-found: error
 
   release:
@@ -290,7 +153,6 @@ jobs:
           else
             echo "Installers built from ${GITHUB_SHA} on main. Replaced on every push." >> release-notes.md
           fi
-          printf '\nCode signing policy: https://github.com/%s#code-signing-policy\n' "$GITHUB_REPOSITORY" >> release-notes.md
           cat release-notes.md
       - name: Drop the previous nightly
         if: env.RELEASE_TAG == ''
@@ -306,83 +168,3 @@ jobs:
           prerelease: ${{ env.RELEASE_TAG == '' }}
           make_latest: ${{ env.RELEASE_TAG != '' && 'true' || 'false' }}
           body_path: release-notes.md
-
-  chocolatey:
-    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' && inputs.release != '')
-    needs: release
-    runs-on: windows-latest
-    continue-on-error: true
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          sparse-checkout: packaging/windows/chocolatey
-      - uses: actions/download-artifact@v4
-        with:
-          path: setups
-          pattern: tracedraw-windows-*
-          merge-multiple: true
-      - name: Pack
-        shell: pwsh
-        run: packaging\windows\chocolatey\pack.ps1 -Version "$($env:RELEASE_TAG.TrimStart('v'))" -SetupDir setups -OutDir choco
-      - name: Attach to the release
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$env:RELEASE_TAG" (Get-ChildItem choco\*.nupkg).FullName --repo "${{ github.repository }}" --clobber
-      - name: Push to Chocolatey
-        shell: pwsh
-        env:
-          CHOCOLATEY_API_KEY: ${{ secrets.CHOCOLATEY_API_KEY }}
-        run: |
-          if (-not $env:CHOCOLATEY_API_KEY) {
-            "Chocolatey: CHOCOLATEY_API_KEY not set, nothing pushed" >> $env:GITHUB_STEP_SUMMARY
-            exit 0
-          }
-          $pkg = (Get-ChildItem choco\*.nupkg | Select-Object -First 1).FullName
-          choco push $pkg --source https://push.chocolatey.org/ --api-key $env:CHOCOLATEY_API_KEY
-          if ($LASTEXITCODE -ne 0) { throw "choco push failed ($LASTEXITCODE)" }
-          "Chocolatey: $(Split-Path -Leaf $pkg) pushed for moderation" >> $env:GITHUB_STEP_SUMMARY
-
-  store:
-    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' && inputs.release != '')
-    needs: release
-    runs-on: windows-latest
-    continue-on-error: true
-    steps:
-      - name: Store API
-        id: store
-        shell: bash
-        env:
-          HAS_MSSTORE: ${{ secrets.MSSTORE_CLIENT_SECRET != '' && vars.MSSTORE_APP_ID != '' }}
-        run: |
-          echo "enabled=$HAS_MSSTORE" >> "$GITHUB_OUTPUT"
-          if [[ "$HAS_MSSTORE" != true ]]; then
-            echo "Microsoft Store: API not set up, nothing submitted" >> "$GITHUB_STEP_SUMMARY"
-          fi
-      - uses: actions/download-artifact@v4
-        if: steps.store.outputs.enabled == 'true'
-        with:
-          path: store
-          pattern: tracedraw-windows-*
-          merge-multiple: true
-      - uses: microsoft/microsoft-store-apppublisher@v1.1
-        if: steps.store.outputs.enabled == 'true'
-      - name: Submit to the Microsoft Store
-        if: steps.store.outputs.enabled == 'true'
-        shell: pwsh
-        env:
-          MSSTORE_TENANT_ID: ${{ secrets.MSSTORE_TENANT_ID }}
-          MSSTORE_SELLER_ID: ${{ secrets.MSSTORE_SELLER_ID }}
-          MSSTORE_CLIENT_ID: ${{ secrets.MSSTORE_CLIENT_ID }}
-          MSSTORE_CLIENT_SECRET: ${{ secrets.MSSTORE_CLIENT_SECRET }}
-          MSSTORE_APP_ID: ${{ vars.MSSTORE_APP_ID }}
-        run: |
-          $msix = Get-ChildItem store\*.msix | Select-Object -First 1
-          if (-not $msix) { throw 'No .msix in the Windows build' }
-          msstore reconfigure --tenantId $env:MSSTORE_TENANT_ID --sellerId $env:MSSTORE_SELLER_ID --clientId $env:MSSTORE_CLIENT_ID --clientSecret $env:MSSTORE_CLIENT_SECRET
-          if ($LASTEXITCODE -ne 0) { throw "msstore reconfigure failed ($LASTEXITCODE)" }
-          msstore publish $msix.FullName --appId $env:MSSTORE_APP_ID
-          if ($LASTEXITCODE -ne 0) { throw "msstore publish failed ($LASTEXITCODE)" }
-          "Microsoft Store: $($msix.Name) submitted for certification" >> $env:GITHUB_STEP_SUMMARY
