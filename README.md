@@ -3,16 +3,16 @@
   <img src="assets/icon/tracedraw-256.png" alt="TraceDraw Extended" width="115">
   <h1>TraceDraw Extended</h1>
   <p>
-    <b>Ilustrasi vektor, tata letak halaman, dan cetak profesional — editor vektor <i>open-source</i> murni yang dibangun dari nol dengan bahasa Rust.</b>
+    <b>Ilustrasi vektor, tata letak halaman, dan kebutuhan cetak profesional — editor vektor <i>open-source</i> murni yang dirakit dari nol pakai bahasa Rust.</b>
   </p>
   <p>
-    Halaman & lapisan, kurva & titik simpul, teks artistik & paragraf, pewarnaan & garis tepi, efek langsung, simbol, PDF/X, hingga dukungan file asli <code>.cdr</code> dalam satu aplikasi natif untuk Windows dan Android.
+    Mulai dari halaman & lapisan, kurva & titik simpul, teks artistik & paragraf, pewarnaan & garis tepi, efek langsung, simbol, standar PDF/X, sampai dukungan file asli <code>.cdr</code> — semuanya kumpul jadi satu aplikasi natif untuk Windows dan Android.
   </p>
 
   <p>
     <img alt="Written in Rust" src="https://img.shields.io/badge/Dibangun_dengan-Rust-b7410e?style=for-the-badge&logo=rust&logoColor=white">
     <img alt="License: MIT or Apache-2.0" src="https://img.shields.io/badge/Lisensi-MIT_%2F_Apache--2.0-2d3748?style=for-the-badge">
-    <img alt="Status: Alpha" src="https://img.shields.io/badge/Status-Uji Coba-d97706?style=for-the-badge">
+    <img alt="Status: Beta" src="https://img.shields.io/badge/Status-Beta-d97706?style=for-the-badge">
   </p>
 
   <br>
@@ -24,25 +24,24 @@
   </p>
   <p>
     <a href="docs/features.md"><b>Status Fitur</b></a> &nbsp;&bull;&nbsp;
-    <a href="CONTRIBUTING.md"><b>Kontribusi</b></a> &nbsp;&bull;&nbsp;
-    <a href="https://tracedraw.github.io/tracedraw/"><b>Coba Versi Web</b></a>
+    <a href="CONTRIBUTING.md"><b>Kontribusi</b></a>
   </p>
 
   <br>
 
   <img src="docs/images/tracedraw-hero.jpg" alt="Tampilan antarmuka TraceDraw Extended" width="100%">
   <br>
-  <sub><i>Poster ilustrasi danau saat senja yang digambar dalam lima lapisan, judul terseleksi, dengan pengaturan huruf dan daftar objek aktif di panel samping.</i></sub>
+  <sub><i>Poster ilustrasi danau saat senja yang digambar dalam lima lapisan, dengan judul terseleksi, pengaturan huruf, dan daftar objek aktif di panel samping.</i></sub>
 
   <br><br>
 
   <p>
-    <a href="#-fitur-unggulan">Fitur Unggulan</a> &nbsp;&bull;&nbsp;
-    <a href="#-semua-lengkap-dalam-satu-paket">Kelengkapan Alat</a> &nbsp;&bull;&nbsp;
-    <a href="#-dukungan-file-cdr-mandiri">Dukungan .cdr</a> &nbsp;&bull;&nbsp;
-    <a href="#-di-balik-layar">Arsitektur</a> &nbsp;&bull;&nbsp;
-    <a href="#-mari-berkontribusi">Bantuan & Kontribusi</a> &nbsp;&bull;&nbsp;
-    <a href="#-dokumentasi">Dokumentasi</a>
+    <a href="#fitur-unggulan">Fitur Unggulan</a> &nbsp;&bull;&nbsp;
+    <a href="#semua-lengkap-dalam-satu-paket">Kelengkapan Alat</a> &nbsp;&bull;&nbsp;
+    <a href="#dukungan-file-cdr-mandiri">Dukungan .cdr</a> &nbsp;&bull;&nbsp;
+    <a href="#di-balik-layar">Arsitektur</a> &nbsp;&bull;&nbsp;
+    <a href="#mari-berkontribusi">Bantuan & Kontribusi</a> &nbsp;&bull;&nbsp;
+    <a href="#dokumentasi">Dokumentasi</a>
   </p>
 </div>
 
@@ -50,17 +49,17 @@
 
 ---
 
-### Mengapa Memilih TraceDraw Extended?
+### Kenapa Harus Melirik TraceDraw Extended?
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>🖥️ Ruang Kerja Desktop Lengkap</h3>
-      Bilah menu, bilah properti kontekstual, kotak alat dengan menu terbang, 49 panel yang dapat dipasang-lepas, palet warna, penggaris, garis bantu, dan navigator halaman yang dirancang nyaman untuk sesi desain panjang.
+      <h3>Ruang Kerja Desktop yang Betulan Lengkap</h3>
+      Ada bilah menu, bilah properti kontekstual, kotak alat dengan menu terbang, 49 panel yang bebas dipasang-lepas, palet warna, penggaris, garis bantu, sampai navigator halaman. Semuanya diracik biar tetap nyaman dipakai maraton desain berjam-jam.
     </td>
     <td width="50%" valign="top">
-      <h3>⚡ Natif, Cepat & Sangat Ringan</h3>
-      Dibangun menggunakan <code>egui</code> dengan <i>renderer</i> CPU untuk hasil akurat tanpa perlu memasang <i>runtime</i> tambahan. Tanpa Electron atau <i>web view</i> — berjalan mulus di PC lawas tahun 2010 (OpenGL 2.1) maupun di peramban via WebAssembly.
+      <h3>Natif, Ngebut, dan Nggak Rakus Memori</h3>
+      Dibangun di atas <code>egui</code> dengan <i>renderer</i> CPU yang presisi tanpa perlu repot pasang <i>runtime</i> tambahan. Bebas dari Electron atau <i>web view</i> — tetap jalan mulus bahkan di PC lawas keluaran 2010 (OpenGL 2.1) maupun langsung di peramban lewat WebAssembly.
     </td>
   </tr>
 </table>
@@ -71,47 +70,47 @@
 
 ## Fitur Unggulan
 
-> **Catatan Visual:** Seluruh tangkapan layar di bawah ini diambil langsung dari TraceDraw secara otomatis melalui `scripts/visual/readme_shots.sh` menggunakan karya ilustrasi yang dibuat dari nol oleh `apps/tracedraw-cli/examples/showcase.rs`, termasuk tampilan tema *Dark* dan *Medium Dark*.
+> **Catatan Visual:** Seluruh tangkapan layar di bawah ini dijepret otomatis langsung dari TraceDraw lewat `scripts/visual/readme_shots.sh`. Karya ilustrasinya sendiri dibuat murni dari nol oleh `apps/tracedraw-cli/examples/showcase.rs`, lengkap dengan tampilan tema *Dark* dan *Medium Dark*.
 
 <table>
   <tr>
     <td width="50%" valign="top">
       <img src="docs/images/tracedraw-curves.jpg" alt="Pengeditan kurva dan titik simpul" width="100%">
       <br>
-      <sub><i>Alat Shape pada objek daun dengan seluruh titik simpul dan tuas kendali terpilih.</i></sub>
-      <h3>Kurva yang Mudah Dibentuk</h3>
-      Gambar bebas dengan <i>Freehand</i>, <i>Bezier</i>, <i>Pen</i>, <i>Curvature Pen</i>, <i>B-Spline</i>, <i>Polyline</i>, dan <i>3-Point Curve</i>. Kelola titik simpul (lancip, halus, simetris), tambah, hapus, gabung, pisah, kurangi simpul, hingga mode elastis.
+      <sub><i>Alat Shape beraksi pada objek daun dengan seluruh titik simpul dan tuas kendali terpilih.</i></sub>
+      <h3>Kurva yang Nurut Diajak Nego</h3>
+      Mau gambar bebas atau presisi? Pilih saja <i>Freehand</i>, <i>Bezier</i>, <i>Pen</i>, <i>Curvature Pen</i>, <i>B-Spline</i>, <i>Polyline</i>, atau <i>3-Point Curve</i>. Titik simpulnya bisa diatur mau lancip, halus, atau simetris — ditambah fitur tambah, hapus, gabung, pisah, kurangi simpul, sampai mode elastis.
       <br><br>
-      Dilengkapi alat pembentuk objek (<i>weld, trim, intersect, simplify, front/back minus</i>), <i>Shape Builder</i> interaktif, <i>Smear, Twirl, Attract, Repel, Roughen, Knife, Eraser,</i> hingga <i>Crop</i>.
+      Urusan potong-memotong objek juga beres berkat <i>weld, trim, intersect, simplify, front/back minus</i>, <i>Shape Builder</i> interaktif, hingga <i>Smear, Twirl, Attract, Repel, Roughen, Knife, Eraser,</i> dan <i>Crop</i>.
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/tracedraw-effects.jpg" alt="Enam efek langsung dalam satu halaman" width="100%">
       <br>
-      <sub><i>Enam efek langsung dalam satu halaman dengan pengaturan langkah Blend di panel kanan.</i></sub>
+      <sub><i>Enam efek langsung kumpul dalam satu halaman dengan pengaturan langkah Blend di panel kanan.</i></sub>
       <h3>Efek yang Tetap Hidup (Non-Destruktif)</h3>
-      Nikmati efek <i>Blend, Contour, Extrude, Drop Shadow, Inner Shadow, Block Shadow, Envelope, Distort, Perspective, Bevel, Symmetry,</i> 13 jenis <i>Lens</i>, serta transparansi dengan mode pencampuran.
+      Mainkan efek <i>Blend, Contour, Extrude, Drop Shadow, Inner Shadow, Block Shadow, Envelope, Distort, Perspective, Bevel, Symmetry,</i> 13 jenis <i>Lens</i>, plus transparansi dengan beragam mode pencampuran.
       <br><br>
-      Setiap efek melekat pada objek dan tetap bisa disunting kapan saja melalui panel maupun bilah properti tanpa merusak bentuk aslinya.
+      Kabar baiknya, setiap efek menempel secara dinamis pada objek. Jadi kapan pun kamu berubah pikiran, tinggal otak-atik lagi lewat panel atau bilah properti tanpa merusak bentuk aslinya.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <img src="docs/images/tracedraw-type.jpg" alt="Tata letak tipografi dan kolom paragraf" width="100%">
       <br>
-      <sub><i>Dua kolom paragraf rata kanan-kiri dengan drop cap, pemenggalan kata, dan panel Text.</i></sub>
+      <sub><i>Dua kolom paragraf rata kanan-kiri lengkap dengan drop cap, pemenggalan kata, dan panel Text.</i></sub>
       <h3>Tipografi & Tata Letak Presisi</h3>
-      Mendukung teks artistik untuk judul dan teks paragraf dalam bingkai: pengaturan kolom, perataan, pemenggalan kata, indentasi, tabulasi, poin, <i>drop cap</i>, spasi baris, teks membungkus objek, hingga teks mengikuti jalur kurva.
+      Bikin judul mencolok pakai teks artistik atau susun artikel panjang dengan teks paragraf dalam bingkai. Atur kolom, perataan, pemenggalan kata, indentasi, tabulasi, poin, <i>drop cap</i>, spasi baris, teks membungkus objek, hingga teks yang melengkung mengikuti jalur kurva.
       <br><br>
-      Dilengkapi pemeriksaan ejaan, cari & ganti, penjelajah glif, dukungan fitur OpenType, serta manajer huruf otomatis.
+      Dilengkapi juga dengan pemeriksa ejaan, cari & ganti, penjelajah glif, dukungan fitur OpenType, dan manajer huruf otomatis.
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/tracedraw-fills.jpg" alt="Delapan jenis pewarnaan objek" width="100%">
       <br>
       <sub><i>Delapan jenis isi warna dengan alat Interactive Fill yang menyunting gradasi langsung di atas objek.</i></sub>
       <h3>Segala Jenis Pewarnaan & Garis</h3>
-      Warna solid (RGB, CMYK, Gray, HSB, HSL, Lab, YIQ), gradasi multi-titik (linear, radial, kerucut, persegi), pola dua warna, pola bitmap & vektor, tekstur prosedural, <i>Mesh Fill</i>, hingga <i>Area Fill</i>.
+      Dari warna solid (RGB, CMYK, Gray, HSB, HSL, Lab, YIQ), gradasi multi-titik (linear, radial, kerucut, persegi), pola dua warna, pola bitmap & vektor, tekstur prosedural, sampai <i>Mesh Fill</i> dan <i>Area Fill</i> yang rumit sekalipun.
       <br><br>
-      Garis tepi mendukung ketebalan bervariasi, garis putus-putus, ujung panah, mata pena kaligrafi, serta pengaturan sudut dan ujung garis.
+      Garis tepinya pun tidak kalah fleksibel: ketebalan bervariasi, garis putus-putus, ujung panah, mata pena kaligrafi, serta pengaturan bentuk sudut dan ujung garis.
     </td>
   </tr>
   <tr>
@@ -119,19 +118,19 @@
       <img src="docs/images/tracedraw-bitmaps.jpg" alt="Efek Swirl pada gambar bitmap" width="100%">
       <br>
       <sub><i>Pratinjau sebelum dan sesudah pada efek Effects &rsaquo; Distort &rsaquo; Swirl.</i></sub>
-      <h3>Pengolahan Gambar Bitmap</h3>
-      Impor PNG, JPEG, BMP, GIF, TIFF, WebP, dan JPEG XL, atau ubah vektor menjadi bitmap. Tersedia <b>111 efek bitmap</b> dalam 17 kategori lengkap dengan pratinjau sebelum dan sesudah.
+      <h3>Olah Gambar Bitmap Tanpa Pindah Aplikasi</h3>
+      Impor PNG, JPEG, BMP, GIF, TIFF, WebP, dan JPEG XL, atau ubah vektor jadi bitmap dalam sekejap. Tersedia <b>111 efek bitmap</b> dalam 17 kategori yang dilengkapi pratinjau sebelum dan sesudah.
       <br><br>
-      Efek tersimpan di daftar properti objek sehingga dapat diubah, disembunyikan, atau dihapus. Dilengkapi mode warna, penghapus latar belakang lokal (tanpa perlu AI), pelurusan, pemotongan, dan pengubahan resolusi.
+      Efeknya tercatat rapi di daftar properti objek, jadi gampang diubah, disembunyikan, atau dihapus. Ada juga pengubah mode warna, penghapus latar belakang lokal (tanpa ketergantungan AI), pelurusan, pemotongan, dan pengatur resolusi.
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/tracedraw-trace.jpg" alt="Dialog Trace Bitmap" width="100%">
       <br>
-      <sub><i>Trace Bitmap dengan preset Flat Colors mengubah gambar piksel menjadi kurva vektor.</i></sub>
-      <h3>Dari Piksel Menjadi Kurva</h3>
-      <b>Trace Bitmap</b> mengubah gambar menjadi kurva vektor yang dapat diedit: pelacakan otomatis sekali klik, pelacakan garis tepi hingga 256 warna dengan hapus latar, serta pelacakan garis tengah untuk sketsa.
+      <sub><i>Trace Bitmap dengan preset Flat Colors menyulap gambar piksel menjadi kurva vektor.</i></sub>
+      <h3>Sulap Piksel Jadi Kurva Vektor</h3>
+      Fitur <b>Trace Bitmap</b> siap mengubah gambar piksel menjadi kurva vektor yang bisa diedit bebas: mulai dari pelacakan otomatis sekali klik, pelacakan garis tepi hingga 256 warna lengkap dengan hapus latar, sampai pelacakan garis tengah untuk sketsa.
       <br><br>
-      Tersedia 8 preset khusus dan opsi bentuk geometris untuk mengubah tepi logo menjadi garis lurus, busur, dan lingkaran yang presisi.
+      Tersedia 8 preset praktis dan opsi penyempurnaan geometris biar tepian logo berubah jadi garis lurus, busur, dan lingkaran yang mulus.
     </td>
   </tr>
   <tr>
@@ -139,19 +138,19 @@
       <img src="docs/images/tracedraw-export.jpg" alt="Dialog ekspor ke PNG dengan pratinjau" width="100%">
       <br>
       <sub><i>Dialog ekspor ke format PNG lengkap dengan pratinjau, dimensi piksel, dan estimasi ukuran file.</i></sub>
-      <h3>Ekspor ke Berbagai Format</h3>
-      Ekspor ke SVG, PDF (termasuk standar cetak PDF/X-1a, X-3, X-4 dengan <i>bleed</i>), EPS, PostScript, AI, DXF, EMF, WMF, HPGL, PSD, HTML, serta format gambar resolusi bebas.
+      <h3>Ekspor ke Mana Saja, Siap Naik Cetak</h3>
+      Kirim hasil karyamu ke format SVG, PDF (termasuk standar cetak PDF/X-1a, X-3, X-4 dengan <i>bleed</i>), EPS, PostScript, AI, DXF, EMF, WMF, HPGL, PSD, HTML, hingga berbagai format gambar dengan resolusi sesuka hati.
       <br><br>
-      Siap cetak dengan fitur imposisi halaman, buklet, tanda potong, pemisahan warna, pemeriksaan <i>Preflight</i>, serta <i>Data Merge</i> dari file CSV atau XLSX.
+      Urusan percetakan makin tenang berkat fitur imposisi halaman, susunan buklet, tanda potong, pemisahan pelat warna, pengecekan <i>Preflight</i>, serta <i>Data Merge</i> dari file CSV atau XLSX.
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/tracedraw-languages.jpg" alt="Antarmuka TraceDraw dalam bahasa Jepang" width="100%">
       <br>
-      <sub><i>Halaman yang sama dengan antarmuka aplikasi dalam bahasa Jepang.</i></sub>
-      <h3>Mendukung Bahasa Indonesia & 20+ Bahasa</h3>
-      Antarmuka tersedia dalam Bahasa Indonesia, Inggris, Jepang, Mandarin, Arab (tata letak kanan-ke-kiri), Jerman, Prancis, Spanyol, Korea, Rusia, dan banyak lagi — lengkap dengan dukungan huruf sistem untuk setiap aksara.
+      <sub><i>Halaman yang sama dengan antarmuka aplikasi yang beralih ke bahasa Jepang.</i></sub>
+      <h3>Fasih Bahasa Indonesia & 20+ Bahasa Dunia</h3>
+      Antarmuka aplikasi sudah tersedia dalam Bahasa Indonesia, Inggris, Jepang, Mandarin, Arab (mendukung tata letak kanan-ke-kiri), Jerman, Prancis, Spanyol, Korea, Rusia, dan masih banyak lagi — lengkap dengan dukungan huruf sistem untuk tiap aksara.
       <br><br>
-      Ganti bahasa kapan saja secara instan melalui menu <i>Options &rsaquo; Global</i>.
+      Mau ganti bahasa di tengah jalan? Tinggal klik lewat menu <i>Options &rsaquo; Global</i> tanpa perlu mulai ulang.
     </td>
   </tr>
   <tr>
@@ -159,19 +158,19 @@
       <img src="docs/images/tracedraw-painterly.jpg" alt="Ilustrasi dengan kuas artistik" width="100%">
       <br>
       <sub><i>Alat Painterly Brush beserta pilihan jenis kuas pada bilah properti.</i></sub>
-      <h3>Melukis dengan Kuas Artistik</h3>
-      12 kuas artistik dalam 3 kelompok (kapur, arang, pastel; tinta basah, cat air, kuas kering; bulu kuas, semprotan, bintik, awan, pita sutra) untuk goresan bebas maupun garis tepi objek.
+      <h3>Melukis Ekspresif dengan Kuas Artistik</h3>
+      Tersedia 12 kuas artistik dalam 3 kelompok karakter (kapur, arang, pastel; tinta basah, cat air, kuas kering; bulu kuas, semprotan, bintik, awan, pita sutra) untuk goresan bebas maupun garis tepi objek.
       <br><br>
-      Setiap sapuan kuas tetap berupa kurva vektor yang bisa dibentuk ulang, diganti warnanya, dan diekspor ke SVG maupun PDF.
+      Serunya lagi, setiap sapuan kuas ini tetap berupa kurva vektor murni yang bisa dibentuk ulang, diganti warnanya, dan diekspor ke SVG maupun PDF.
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/tracedraw-perspective.jpg" alt="Menggambar dalam kisi perspektif" width="100%">
       <br>
       <sub><i>Fitur Draw in Perspective dengan kisi perspektif satu titik hilang.</i></sub>
-      <h3>Menggambar dalam Perspektif</h3>
-      Kisi perspektif 1, 2, dan 3 titik hilang dengan titik lenyap yang bisa digeser bebas. Apa pun yang digambar otomatis menempel pada bidang lantai, dinding, atau langit-langit secara presisi dan tetap dapat disunting.
+      <h3>Menggambar dalam Perspektif Tanpa Pusing</h3>
+      Pakai kisi perspektif 1, 2, atau 3 titik hilang dengan titik lenyap yang bebas digeser. Apa pun yang kamu gambar otomatis menempel akurat pada bidang lantai, dinding, atau langit-langit, dan tetap bisa disunting belakangan.
       <br><br>
-      Dilengkapi garis tepi berketebalan dinamis, mode fokus, tampilan multi-halaman, serta panel komentar ulasan.
+      Ditemani garis tepi berketebalan dinamis, mode fokus bebas gangguan, tampilan multi-halaman, dan panel komentar untuk revisi bareng tim.
     </td>
   </tr>
   <tr>
@@ -180,14 +179,14 @@
       <br>
       <sub><i>Shape Builder menyoroti bagian irisan yang akan digabungkan saat kursor diseret.</i></sub>
       <h3>Rakit Bentuk dari Irisan Objek</h3>
-      Pilih objek yang saling bertumpuk, dan <b>Shape Builder</b> akan memetakan setiap area irisannya. Seret kursor untuk menggabungkan bagian, tahan <code>Alt</code> untuk memotong, atau klik untuk memisahkan menjadi objek mandiri.
+      Pilih beberapa objek yang saling bertumpuk, dan <b>Shape Builder</b> langsung memetakan setiap area irisannya. Tinggal seret kursor untuk menggabungkan bagian, tahan <code>Alt</code> untuk memotong, atau klik untuk memisahkannya jadi objek mandiri.
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/tracedraw-picture.webp" alt="Mode penyuntingan foto di dalam dokumen" width="100%">
       <br>
       <sub><i>Image &rsaquo; Edit Inside: penyesuaian warna langsung di dalam area seleksi foto.</i></sub>
       <h3>Edit Foto Langsung di Dalam Kanvas</h3>
-      Klik ganda pada gambar bitmap untuk mengubah jendela menjadi editor foto lengkap dengan lapisan, masker, 28 mode pencampuran, seleksi laso/tongkat ajaib, kuas kloning, <i>liquify</i>, dan lapisan penyesuaian.
+      Klik ganda pada gambar bitmap, dan jendela kerja seketika berubah jadi editor foto lengkap dengan lapisan, masker, 28 mode pencampuran, seleksi laso/tongkat ajaib, kuas kloning, <i>liquify</i>, hingga lapisan penyesuaian warna.
     </td>
   </tr>
   <tr>
@@ -196,14 +195,14 @@
       <br>
       <sub><i>Object &rsaquo; Create &rsaquo; Shape Generator menghasilkan pola guilloche presisi.</i></sub>
       <h3>Generator Pola Otomatis</h3>
-      Hasilkan 24 jenis pola vektor dengan pratinjau langsung: kisi titik, ubin Truchet, gelombang garis, sel Voronoi, <i>halftone</i>, spirograf, <i>guilloche</i>, fraktal, hingga arsiran. Tersedia juga <i>Symbol Scatter</i>, <i>Frame Generator</i>, dan efek 3D.
+      Bikin 24 jenis pola vektor rumit dalam hitungan detik dengan pratinjau langsung: kisi titik, ubin Truchet, gelombang garis, sel Voronoi, <i>halftone</i>, spirograf, <i>guilloche</i>, fraktal, sampai arsiran. Ada juga <i>Symbol Scatter</i>, <i>Frame Generator</i>, dan efek 3D.
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/tracedraw-tracecut.webp" alt="Jendela TraceCut untuk stiker" width="100%">
       <br>
       <sub><i>Tools &rsaquo; TraceCut membuat garis potong CutContour lengkap dengan bleed pada stiker.</i></sub>
-      <h3>Siap untuk Mesin Cutting & CNC</h3>
-      <b>TraceCut</b> menyiapkan desain untuk mesin <i>cutting plotter</i> dan CNC: keluaran HPGL, jalur <i>G-code</i>, garis <i>CutContour</i> dengan <i>bleed</i>, tanda registrasi, penataan otomatis pada lembaran/gulungan, estimasi waktu potong, hingga pembuat pola kotak kemasan.
+      <h3>Siap Tempur untuk Mesin Cutting & CNC</h3>
+      <b>TraceCut</b> menyiapkan desainmu untuk mesin <i>cutting plotter</i> dan CNC: keluaran HPGL, jalur <i>G-code</i>, garis <i>CutContour</i> lengkap dengan <i>bleed</i>, tanda registrasi, penataan otomatis di lembaran atau gulungan, estimasi waktu potong, sampai pembuat pola kotak kemasan.
     </td>
   </tr>
 </table>
@@ -267,12 +266,12 @@
 
 ## Dukungan File `.cdr` Mandiri
 
-Dukungan format `.cdr` pada TraceDraw dibangun dalam <i>crate</i> terpisah (`crates/cdr-format` untuk struktur berkas dan `crates/cdr` untuk pembacaan serta penulisan dokumen) menggunakan metode <i>clean-room</i> — murni berdasarkan dokumentasi format publik dan sampel file milik sendiri, tanpa kode hasil dekompilasi. Catatan transparansi lengkap tersedia di [`CLEANROOM.md`](CLEANROOM.md) dan [`docs/cdr-format.md`](docs/cdr-format.md).
+Dukungan format `.cdr` di TraceDraw dirakit dalam <i>crate</i> terpisah (`crates/cdr-format` untuk struktur berkas dan `crates/cdr` untuk urusan baca-tulis dokumen) lewat pendekatan <i>clean-room</i> — murni mengandalkan dokumentasi format publik dan sampel file milik sendiri, tanpa kode hasil dekompilasi. Catatan transparansi lengkapnya bisa kamu cek di [`CLEANROOM.md`](CLEANROOM.md) dan [`docs/cdr-format.md`](docs/cdr-format.md).
 
-- **Mendukung Semua Generasi Kontainer:** Mulai dari format `WL` (versi 1–2), kontainer RIFF (versi 3–13 dengan aliran terkompresi sejak versi 7), paket ZIP (versi 14–15), hingga aliran terpisah pada versi 16 ke atas, termasuk file pertukaran CMX.
-- **Elemen yang Diterjemahkan Akurat:** Halaman, lapisan, lapisan master, garis bantu, persegi panjang, elips, poligon, bintang, kurva beserta tipe simpulnya, teks artistik & paragraf (termasuk teks pada jalur), grup, bingkai klip, bitmap CMYK, pewarnaan solid/gradasi/pola/tekstur, garis tepi berpanah, transparansi, huruf tertanam, serta palet dokumen. Elemen yang belum dipetakan akan dilaporkan secara transparan tanpa dihapus diam-diam.
-- **Simpan Kembali Sesuai Versi Kebutuhan:** Dokumen dapat disimpan ke `.cdr` versi 7 hingga 27 maupun format natif `.tdraw`. Mulai versi 16, file juga dapat menyertakan profil warna CMYK dan huruf yang digunakan.
-- **Tahan Banting Terhadap File Rusak:** Diuji dengan pengujian mutasi (`tracedraw-cli stress`) dan pembatasan dekompresi sehingga aplikasi tidak akan mengalami <i>crash</i> saat membuka file korup.
+- **Rangkul Semua Generasi Kontainer:** Mulai dari format klasik `WL` (versi 1–2), kontainer RIFF (versi 3–13 dengan aliran terkompresi sejak versi 7), paket ZIP (versi 14–15), sampai aliran terpisah pada versi 16 ke atas, termasuk file pertukaran CMX.
+- **Terjemahan Elemen yang Akurat:** Halaman, lapisan, lapisan master, garis bantu, persegi panjang, elips, poligon, bintang, kurva beserta tipe simpulnya, teks artistik & paragraf (termasuk teks pada jalur), grup, bingkai klip, bitmap CMYK, pewarnaan solid/gradasi/pola/tekstur, garis tepi berpanah, transparansi, huruf tertanam, hingga palet dokumen diterjemahkan dengan presisi. Kalau ada elemen yang belum terpetakan, aplikasi akan melaporkannya secara jujur tanpa diam-diam menghapusnya.
+- **Simpan Ulang Sesuai Versi Target:** Dokumen bisa disimpan kembali ke `.cdr` versi 7 hingga 27 maupun format natif `.tdraw`. Khusus versi 16 ke atas, file juga bisa menyertakan profil warna CMYK dan huruf yang dipakai.
+- **Tahan Banting Terhadap File Rusak:** Sudah melewati pengujian mutasi (`tracedraw-cli stress`) dan pembatasan dekompresi, jadi aplikasi tidak akan mendadak tumbang saat kamu membuka file yang korup.
 
 <br>
 
@@ -280,37 +279,37 @@ Dukungan format `.cdr` pada TraceDraw dibangun dalam <i>crate</i> terpisah (`cra
 
 ## Di Balik Layar
 
-- **Arsitektur Berbasis Mesin Inti:** Model data dokumen dan mesin perintah berada di `crates/core` tanpa ketergantungan kode antarmuka, sementara aplikasi desktop `egui` menjadi lapisan antarmuka yang ringan di atasnya.
-- **Satu Mesin Perender Konsisten:** Menggunakan rasterizer CPU berbasis `tiny-skia` untuk kanvas, ekspor, dan pratinjau — menjamin apa yang terlihat di layar sama persis dengan hasil akhir.
-- **Ramah Komputer Lawas:** Mendukung Direct3D 12, Vulkan, Metal, OpenGL (termasuk pipeline fungsi tetap untuk kartu grafis lawas OpenGL 2.1 seperti Intel HD Graphics tahun 2010), hingga mode perangkat lunak otomatis jika GPU bermasalah.
-- **Mesin Teks Murni:** Memuat huruf sistem lewat `fontdb`, pembentukan aksara kompleks via `rustybuzz`, serta mesin tata letak paragraf mandiri.
-- **Berjalan di Peramban:** Seluruh kode editor dapat dikompilasi ke WebAssembly.
-- **Teruji Ketat:** Dilengkapi lebih dari 6.000 pengujian otomatis, termasuk uji bolak-balik format file, uji input korup, geometri efek, serta verifikasi visual antarmuka tanpa kepala (<i>headless</i>).
+- **Arsitektur Inti yang Rapi:** Model data dokumen dan mesin perintah tinggal di `crates/core` tanpa ketergantungan kode tampilan, sementara aplikasi desktop `egui` bertugas sebagai lapisan antarmuka yang ringan di atasnya.
+- **Satu Mesin Perender Konsisten:** Mengandalkan rasterizer CPU berbasis `tiny-skia` untuk kanvas, ekspor, dan pratinjau — menjamin apa yang kamu lihat di layar sama persis dengan hasil akhirnya.
+- **Bersahabat dengan Komputer Lawas:** Mendukung Direct3D 12, Vulkan, Metal, OpenGL (termasuk pipeline fungsi tetap untuk kartu grafis lawas OpenGL 2.1 seperti Intel HD Graphics tahun 2010), sampai mode perangkat lunak otomatis kalau GPU sedang bermasalah.
+- **Mesin Teks Mandiri:** Memuat huruf sistem lewat `fontdb`, pembentukan aksara kompleks via `rustybuzz`, plus mesin tata letak paragraf buatan sendiri.
+- **Bisa Jalan di Peramban:** Seluruh kode editor siap dikompilasi ke WebAssembly.
+- **Teruji Ketat:** Dikawal oleh lebih dari 6.000 pengujian otomatis, mulai dari uji bolak-balik format file, uji input korup, geometri efek, hingga verifikasi visual antarmuka tanpa kepala (<i>headless</i>).
 
 <br>
 
 ---
 
-## Mari Berkontribusi 🤝🤝
+## Mari Berkontribusi
 
-Siapa pun dipersilakan membantu mengembangkan proyek ini, baik melalui kode maupun masukan non-teknis:
+Siapa saja boleh ikut nimbrung mengembangkan proyek ini, baik lewat baris kode maupun masukan non-teknis:
 
-- **Uji Coba pada File `.cdr` Milikmu:** Jika ada file `.cdr` (yang bebas dibagikan) tidak terbuka dengan sempurna, kirimkan melalui [laporan isu](https://github.com/tracedraw/tracedraw/issues/new?template=cdr_file.yml). File versi lama (v4, v6) serta file dengan efek perspektif atau pola sangat membantu penyempurnaan pembaca format.
-- **Uji Interoperabilitas:** Buka file sampel dari cabang [`interop`](https://github.com/tracedraw/tracedraw/tree/interop/bundles) di perangkat lunak desain vektor lain untuk memverifikasi kompatibilitas versi 7 hingga 15.
-- **Laporkan Bug:** Sertakan langkah reproduksi dan tangkapan layar melalui [formulir laporan bug](https://github.com/tracedraw/tracedraw/issues/new?template=bug_report.yml).
-- **Sempurnakan Terjemahan Bahasa Indonesia:** Tinjau berkas terjemahan di `apps/tracedraw/lang/` agar istilah desain grafis terasa semakin alami.
-- **Ambil Fitur atau Pemaketan:** Pilih fitur yang belum selesai di [`docs/features.md`](docs/features.md) atau bantu pemaketan untuk Flatpak, Homebrew, winget, maupun AUR.
+- **Uji Coba File `.cdr` Koleksimu:** Punya file `.cdr` (yang aman dibagikan) tapi belum terbuka mulus? Kirimkan lewat [laporan isu](https://github.com/tracedraw/tracedraw/issues/new?template=cdr_file.yml). File versi lawas (v4, v6) serta file dengan efek perspektif atau pola bakal sangat membantu menyempurnakan pembaca format.
+- **Uji Interoperabilitas:** Coba buka file sampel dari cabang [`interop`](https://github.com/tracedraw/tracedraw/tree/interop/bundles) di aplikasi vektor lain untuk mengecek kompatibilitas versi 7 hingga 15.
+- **Laporkan Bug:** Temukan perilaku aneh? Sertakan langkah reproduksi dan tangkapan layarnya lewat [formulir laporan bug](https://github.com/tracedraw/tracedraw/issues/new?template=bug_report.yml).
+- **Haluskan Terjemahan Bahasa Indonesia:** Bantu tinjau berkas bahasa di `apps/tracedraw/lang/` supaya istilah desain grafisnya terasa makin luwes dan pas di telinga desainer lokal.
+- **Ambil Fitur atau Pemaketan:** Pilih fitur yang masih terbuka di [`docs/features.md`](docs/features.md) atau bantu urusan pemaketan untuk Flatpak, Homebrew, winget, maupun AUR.
 
-> Sebelum mengirimkan *Pull Request*, silakan baca panduan aturan *clean-room* dan prosedur kontribusi di [`CONTRIBUTING.md`](CONTRIBUTING.md).
+> Sebelum mengirim *Pull Request*, pastikan kamu sudah membaca aturan main *clean-room* dan alur kontribusi di [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 <br>
 
 ---
 
-## Kebijakan Penandatanganan & Privasi 🔒
+## Kebijakan Penandatanganan & Privasi
 
-- **Keamanan Rilis:** Seluruh binari rilis dibangun secara otomatis melalui GitHub Actions ([`build.yml`](.github/workflows/build.yml)). Jika muncul peringatan *SmartScreen* di Windows karena rilis Nightly belum ditandatangani sertifikat komersial, pilih *More info &rsaquo; Run anyway*.
-- **Privasi Pengguna:** Aplikasi ini tidak mengirimkan data apa pun ke jaringan tanpa perintahmu. Saat pertama kali dijalankan, aplikasi akan menanyakan apakah kamu mengizinkan pemeriksaan pembaruan harian ke `api.github.com` (tanpa mengirim data pengguna atau dokumen). Pengaturan ini dapat dimatikan kapan saja di *Tools &rsaquo; Options &rsaquo; Global &rsaquo; General*. Detail lengkap dapat dibaca di [`PRIVACY.md`](PRIVACY.md).
+- **Keamanan Rilis:** Semua binari rilis dirakit otomatis lewat GitHub Actions ([`build.yml`](.github/workflows/build.yml)). Kalau Windows memunculkan peringatan *SmartScreen* karena rilis Nightly belum memakai sertifikat komersial, cukup klik *More info &rsaquo; Run anyway*.
+- **Privasi Terjaga:** Aplikasi ini tidak diam-diam mengirim data apa pun ke internet tanpa izinmu. Saat pertama kali dijalankan, aplikasi akan bertanya dulu apakah kamu mengizinkan pengecekan pembaruan harian ke `api.github.com` (tanpa mengirim data pengguna atau isi dokumen). Opsi ini bebas kamu matikan kapan saja di *Tools &rsaquo; Options &rsaquo; Global &rsaquo; General*. Penjelasan lengkapnya ada di [`PRIVACY.md`](PRIVACY.md).
 
 <br>
 
@@ -320,11 +319,11 @@ Siapa pun dipersilakan membantu mengembangkan proyek ini, baik melalui kode maup
 
 | Dokumen | Cakupan Pembahasan |
 | :--- | :--- |
-| [Panduan Pengguna](https://tracedraw.github.io/tracedraw/help/en/index.html) | Manual lengkap beserta tangkapan layar (juga dapat diakses lewat tombol `?` atau `F1` di aplikasi) |
+| [Panduan Pengguna](https://tracedraw.github.io/tracedraw/help/en/index.html) | Manual lengkap beserta tangkapan layar (bisa juga dibuka langsung lewat tombol `?` atau `F1` di aplikasi) |
 | [`docs/features.md`](docs/features.md) | Daftar lengkap setiap fitur beserta status perkembangannya |
 | [`docs/behavior/`](docs/behavior/) | Perilaku baku, pintasan papan ketik, dan rumus tiap alat |
 | [`docs/architecture.md`](docs/architecture.md) | Struktur *crate*, aliran data, satuan ukur, *rendering*, dan pemrosesan teks |
-| [`docs/decisions.md`](docs/decisions.md) | Keputusan teknis di balik pemilihan tumpukan teknologi |
+| [`docs/decisions.md`](docs/decisions.md) | Pertimbangan teknis di balik pemilihan tumpukan teknologi |
 | [`docs/acceptance.md`](docs/acceptance.md) | Kriteria kelayakan dan pengujian fitur |
 | [`docs/cdr-format.md`](docs/cdr-format.md) | Spesifikasi pembaca `.cdr` yang sudah terkonfirmasi maupun asumsi teknis |
 | [`docs/i18n.md`](docs/i18n.md) | Panduan lokalisasi dan bahasa antarmuka |
@@ -339,15 +338,15 @@ Siapa pun dipersilakan membantu mengembangkan proyek ini, baik melalui kode maup
 
 ## Lisensi & Kredit
 
-TraceDraw dilisensikan secara ganda di bawah lisensi **[MIT](LICENSE-MIT)** atau **[Apache-2.0](LICENSE-APACHE)**, sesuai pilihanmu.  
+TraceDraw dirilis di bawah lisensi ganda **[MIT](LICENSE-MIT)** atau **[Apache-2.0](LICENSE-APACHE)**, silakan pilih yang paling cocok dengan kebutuhanmu.  
 Hak Cipta &copy; 2026 Anggota dan Kontributor TraceDraw.
 
-Diciptakan oleh **Ighor Toth** sebagai pendiri dan pengelola utama proyek hulu, bersama para pengelola TraceDraw dan kontributor komunitas. Seluruh aset huruf, ikon, dan ilustrasi tangkapan layar dibuat khusus untuk TraceDraw dengan lisensi terbuka yang tercatat di [`ATTRIBUTION.md`](ATTRIBUTION.md).
+Diciptakan oleh **Ighor Toth** selaku pendiri dan pengelola utama proyek hulu, bersama para pengelola TraceDraw dan kontributor komunitas. Seluruh aset huruf, ikon, dan ilustrasi tangkapan layar dibuat khusus untuk TraceDraw dengan lisensi terbuka yang tercatat rapi di [`ATTRIBUTION.md`](ATTRIBUTION.md).
 
 <br>
 
 <div align="center">
   <sub>
-    TraceDraw adalah proyek <i>open-source</i> independen dan tidak berafiliasi, didukung, maupun disponsori oleh Corel Corporation, Alludo, atau vendor perangkat lunak lainnya. CorelDRAW adalah merek dagang terdaftar milik Corel Corporation. Dukungan format <code>.cdr</code> diimplementasikan secara mandiri dari catatan format publik demi interoperabilitas. Perangkat lunak ini disediakan "sebagaimana adanya" tanpa jaminan apa pun.
+    TraceDraw dan TraceDraw Extended adalah proyek <i>open-source</i> independen yang tidak berafiliasi, didukung, maupun disponsori oleh Corel Corporation, Alludo, atau vendor perangkat lunak lainnya. CorelDRAW adalah merek dagang terdaftar milik Corel Corporation. Dukungan format <code>.cdr</code> diimplementasikan secara mandiri dari catatan format publik demi interoperabilitas. Perangkat lunak ini disediakan "sebagaimana adanya" tanpa jaminan apa pun.
   </sub>
 </div>
