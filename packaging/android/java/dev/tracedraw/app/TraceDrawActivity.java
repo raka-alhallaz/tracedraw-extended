@@ -221,7 +221,7 @@ public class TraceDrawActivity extends NativeActivity {
                 && !event.isMetaPressed()) {
             int ch = event.getUnicodeChar(event.getMetaState());
             if (ch >= 32 && ch <= 126) {
-                nativeCommit(String.valueOf((char) ch));
+                nativeImeCommit(String.valueOf((char) ch));
                 return true;
             }
         }
