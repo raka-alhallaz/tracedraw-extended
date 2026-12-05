@@ -2929,7 +2929,7 @@ impl Default for Settings {
             simple_interface: false,
             search_recent: Vec::new(),
             search_favorites: Vec::new(),
-            search_field: true,
+            search_field: false,
             show_welcome_on_start: true,
             mark_new_features: false,
             mark_own_features: false,
