@@ -2991,7 +2991,7 @@ impl Default for Settings {
             transform_outline_over_objects: true,
             clip_contents_outline: true,
             clip_frame_outline: false,
-            auto_pan: true,
+            auto_pan: false,
             touch_keys: false,
             touch_selection_bar: true,
             selection_bar_mouse: false,
