@@ -31,7 +31,7 @@
         android:allowBackup="true"
         android:hasCode="true"
         android:extractNativeLibs="true"
-        android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        android:theme="@android:style/Theme.Material.NoActionBar">
         <!-- The editor cannot start again inside its process (one winit
              event loop per process), so the system should not relaunch
              the activity: the configuration changes the editor follows
