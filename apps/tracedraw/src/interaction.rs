@@ -2577,6 +2577,11 @@ impl App {
         };
         if temp_pick {
             self.pick_input(response, p, screen, mods);
+            if matches!(self.drag, Drag::Move { .. })
+                && !response.ctx.input(|i| i.pointer.primary_down())
+            {
+                self.drag = Drag::None;
+            }
             return;
         }
         match self.tool {
