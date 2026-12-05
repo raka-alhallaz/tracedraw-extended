@@ -244,7 +244,6 @@ public class TraceDrawActivity extends NativeActivity {
     }
 
     private void syncWindowLayout() {
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
         View decor = getWindow().getDecorView();
         decor.setFitsSystemWindows(true);
         decor.requestApplyInsets();
