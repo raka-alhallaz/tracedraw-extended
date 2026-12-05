@@ -2655,7 +2655,7 @@ impl Default for ViewPrefs {
     fn default() -> Self {
         ViewPrefs {
             grid: false,
-            guides: true,
+            guides: false,
             page_border: true,
             page_shadow: true,
             bleed: false,
@@ -2992,7 +2992,7 @@ impl Default for Settings {
             clip_contents_outline: true,
             clip_frame_outline: false,
             auto_pan: true,
-            touch_keys: true,
+            touch_keys: false,
             touch_selection_bar: true,
             selection_bar_mouse: false,
             preview_page_border: true,
