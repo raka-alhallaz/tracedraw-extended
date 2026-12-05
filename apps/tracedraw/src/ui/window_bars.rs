@@ -521,7 +521,7 @@ const TAB_THUMB: f32 = 140.0;
 /// the current page's tab shows whenever the page changes, and the mouse
 /// wheel over them slides them one tab a notch (#794).
 fn page_tabs(app: &mut App, ui: &mut Ui, area: Rect) {
-    const SLANT: f32 = 5.0;
+    const SLANT: f32 = 0.0;
     app.page_tab_rects.clear();
     let names: Vec<String> = app.doc().pages.iter().map(|p| p.name.clone()).collect();
     let current = app.page_index();
