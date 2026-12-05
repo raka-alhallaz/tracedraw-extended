@@ -29,17 +29,21 @@ pub fn window_bars(app: &mut App, ui: &mut Ui, full: Rect, canvas: Rect, ruler: 
     );
     let hbar = Rect::from_min_max(
         Pos2::new(full.min.x + ruler, row.min.y - SCROLL_THICK),
-        Pos2::new(full.max.x - SCROLL_THICK, row.min.y),
+        Pos2::new(canvas.max.x, row.min.y),
     );
     let vbar = Rect::from_min_max(
         Pos2::new(full.max.x - SCROLL_THICK, full.min.y + ruler),
-        Pos2::new(full.max.x, row.min.y - SCROLL_THICK),
+        Pos2::new(full.max.x, row.min.y),
+    );
+    let vstrip = Rect::from_min_max(
+        Pos2::new(canvas.max.x, full.min.y + ruler),
+        Pos2::new(full.max.x, row.min.y),
     );
     let corner = Rect::from_min_max(Pos2::new(full.max.x - BAR, full.max.y - BAR), full.max);
     p.rect_filled(row, 0.0, Tokens::panel());
     if scrollbars {
-        p.rect_filled(hbar, 0.0, Tokens::panel());
-        p.rect_filled(vbar, 0.0, crate::theme::Tokens::panel());
+        p.rect_filled(vstrip, 0.0, Tokens::desktop());
+        p.rect_filled(hbar, 0.0, Tokens::desktop());
     }
     p.rect_filled(corner, 0.0, Tokens::panel());
     p.hline(row.x_range(), row.min.y, Stroke::new(1.0, Tokens::border()));
@@ -64,21 +68,13 @@ pub fn window_bars(app: &mut App, ui: &mut Ui, full: Rect, canvas: Rect, ruler: 
         super::view_navigator(app, ui, corner, canvas);
         return;
     }
-    let split_x = rest.min.x + rest.width() * app.page_tabs_fraction.clamp(0.1, 0.9);
-    let tabs = Rect::from_min_max(rest.min, Pos2::new(split_x - 4.0, rest.max.y));
-    let grip = Rect::from_min_max(
-        Pos2::new(split_x - 4.0, rest.min.y),
-        Pos2::new(split_x + 4.0, rest.max.y),
-    );
-    let hbar = Rect::from_min_max(Pos2::new(split_x + 4.0, rest.min.y + 1.0), rest.max);
     ui.scope_builder(egui::UiBuilder::new().max_rect(nav), |ui| {
         page_navigator(app, ui)
     });
-    ui.scope_builder(egui::UiBuilder::new().max_rect(tabs), |ui| {
-        ui.set_clip_rect(tabs);
-        page_tabs(app, ui, tabs)
+    ui.scope_builder(egui::UiBuilder::new().max_rect(rest), |ui| {
+        ui.set_clip_rect(rest);
+        page_tabs(app, ui, rest)
     });
-    splitter(app, ui, grip, rest);
     horizontal(app, ui, hbar, canvas);
     vertical(app, ui, vbar, canvas);
     super::view_navigator(app, ui, corner, canvas);
