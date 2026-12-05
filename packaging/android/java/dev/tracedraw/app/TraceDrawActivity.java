@@ -224,6 +224,13 @@ public class TraceDrawActivity extends NativeActivity {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) {
             syncWindowLayout();
+            final View decor = getWindow().getDecorView();
+            decor.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    syncWindowLayout();
+                }
+            }, 150);
         }
     }
 
