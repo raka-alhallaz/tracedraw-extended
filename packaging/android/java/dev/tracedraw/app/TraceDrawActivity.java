@@ -118,6 +118,14 @@ public class TraceDrawActivity extends NativeActivity {
         // The screen's safe area, read again at every layout (a rotation,
         // a resize) for the editor (#1917).
         final View decor = getWindow().getDecorView();
+        decor.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override
+            public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+                WindowInsets applied = v.onApplyWindowInsets(insets);
+                readScreenInsets(v);
+                return applied;
+            }
+        });
         decor.getViewTreeObserver().addOnGlobalLayoutListener(
             new ViewTreeObserver.OnGlobalLayoutListener() {
                 @Override
