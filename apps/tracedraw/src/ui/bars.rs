@@ -549,7 +549,7 @@ impl Default for BarLayout {
     fn default() -> Self {
         BarLayout {
             toolbox: Dock::Left,
-            palette: Dock::Bottom,
+            palette: Dock::Right,
             standard: Dock::Top,
             property: Dock::Top,
             status: Dock::Bottom,
