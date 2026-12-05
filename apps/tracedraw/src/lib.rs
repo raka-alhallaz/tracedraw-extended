@@ -1151,6 +1151,15 @@ impl eframe::App for Shell {
         soft_keyboard::take_into(raw_input);
         #[cfg(target_os = "android")]
         crate::android::keyboard::take_physical_keys(raw_input);
+        // Clear stuck modifiers (e.g. Alt/Shift from Alt+Tab or app switching)
+        // when the window loses or regains focus.
+        if raw_input
+            .events
+            .iter()
+            .any(|e| matches!(e, egui::Event::WindowFocused(_)))
+        {
+            raw_input.modifiers = egui::Modifiers::NONE;
+        }
         pen::filter_raw_input(ctx, raw_input);
         // A text box's right-click menu picked last frame (#3798).
         ui::text_field_menu::raw_input(raw_input);
