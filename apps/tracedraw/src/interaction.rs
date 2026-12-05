@@ -2558,14 +2558,23 @@ impl App {
             self.click_select(p, mods);
             return;
         }
-        let temp_pick = is_drawing_tool_for_temp_pick(self.tool)
-            && (matches!(self.drag, Drag::Move { .. })
-                || self.snap_mark.get().is_some_and(|t| {
+        let temp_pick = if is_drawing_tool_for_temp_pick(self.tool) {
+            if matches!(self.drag, Drag::Move { .. }) {
+                true
+            } else if matches!(self.drag, Drag::None) {
+                let _ = self.snap_point(p);
+                self.snap_mark.get().is_some_and(|t| {
                     matches!(
                         t.mode,
                         crate::snap_points::SnapMode::Center | crate::snap_points::SnapMode::Node
                     )
-                }));
+                })
+            } else {
+                false
+            }
+        } else {
+            false
+        };
         if temp_pick {
             self.pick_input(response, p, screen, mods);
             return;
