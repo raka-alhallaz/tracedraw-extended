@@ -3049,10 +3049,10 @@ impl Default for Settings {
             zoom_relative_1to1: true,
             wheel_zoom_centers: false,
             ctrl_wheel_zooms: false,
-            smooth_zoom: true,
+            smooth_zoom: false,
             // Going to another page keeps the view (#4878, #4538).
             same_view_on_every_page: true,
-            light_zoom: false,
+            light_zoom: true,
             sharpen_reduced: false,
             tiny_text_strips: false,
             benchmarks: Vec::new(),
@@ -4290,7 +4290,7 @@ mod tests {
         );
         assert!(partial.zoom_relative_1to1 && !partial.wheel_zoom_centers);
         // Smooth zoom on, 15 % a notch, for settings from before (#1648).
-        assert!(partial.smooth_zoom);
+        assert!(!partial.smooth_zoom);
         assert_eq!(partial.wheel_zoom_step, 15.0);
         assert!((partial.wheel_zoom_factor() - 1.15).abs() < 1e-6);
         let mut odd = Settings::default();
