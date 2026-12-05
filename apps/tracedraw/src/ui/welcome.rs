@@ -28,64 +28,10 @@ pub(crate) const HISTORY_LEN: usize = 10;
 /// version being built.
 pub(crate) const RELEASES: &[Release] = &[
     Release {
-        version: "0.58.0",
+        version: "1.00.0",
         date: "2026-12-04",
-        title: "welcome.news.v0_58_0_title",
-        body: "welcome.news.v0_58_0_body",
-    },
-    Release {
-        version: "0.57.1",
-        date: "2026-12-02",
-        title: "welcome.news.v0_57_1_title",
-        body: "welcome.news.v0_57_1_body",
-    },
-    Release {
-        version: "0.57.0",
-        date: "2026-12-02",
-        title: "welcome.news.v0_57_0_title",
-        body: "welcome.news.v0_57_0_body",
-    },
-    Release {
-        version: "0.56.0",
-        date: "2026-12-01",
-        title: "welcome.news.v0_56_0_title",
-        body: "welcome.news.v0_56_0_body",
-    },
-    Release {
-        version: "0.55.1",
-        date: "2026-12-01",
-        title: "welcome.news.v0_55_1_title",
-        body: "welcome.news.v0_55_1_body",
-    },
-    Release {
-        version: "0.55.0",
-        date: "2026-12-01",
-        title: "welcome.news.v0_55_0_title",
-        body: "welcome.news.v0_55_0_body",
-    },
-    Release {
-        version: "0.54.1",
-        date: "2026-11-30",
-        title: "welcome.news.v0_54_1_title",
-        body: "welcome.news.v0_54_1_body",
-    },
-    Release {
-        version: "0.54.0",
-        date: "2026-11-30",
-        title: "welcome.news.v0_54_0_title",
-        body: "welcome.news.v0_54_0_body",
-    },
-    Release {
-        version: "0.53.0",
-        date: "2026-11-26",
-        title: "welcome.news.v0_53_0_title",
-        body: "welcome.news.v0_53_0_body",
-    },
-    Release {
-        version: "0.52.0",
-        date: "2026-11-24",
-        title: "welcome.news.v0_52_0_title",
-        body: "welcome.news.v0_52_0_body",
+        title: "welcome.news.v1_00_0_title",
+        body: "welcome.news.v1_00_0_body",
     },
 ];
 
