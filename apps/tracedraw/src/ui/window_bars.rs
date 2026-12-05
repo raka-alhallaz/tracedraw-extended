@@ -116,7 +116,7 @@ fn horizontal(app: &mut App, ui: &mut Ui, bar: Rect, canvas: Rect) {
         Pos2::new(right.min.x, bar.max.y),
     );
     let p = ui.painter_at(bar);
-    p.rect_filled(bar, 0.0, crate::theme::Tokens::panel());
+    p.rect_filled(bar, 0.0, crate::theme::Tokens::desktop());
     if arrow_button(ui, left, "hscroll_left", Dir::Left) {
         app.view.pan(Vec2::new(LINE, 0.0));
     }
