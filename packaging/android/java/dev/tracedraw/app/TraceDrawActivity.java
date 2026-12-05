@@ -229,11 +229,6 @@ public class TraceDrawActivity extends NativeActivity {
 
     private void syncWindowLayout() {
         View decor = getWindow().getDecorView();
-        decor.setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                        | View.SYSTEM_UI_FLAG_FULLSCREEN
-                        | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         decor.requestApplyInsets();
         decor.requestLayout();
         readScreenInsets(decor);
