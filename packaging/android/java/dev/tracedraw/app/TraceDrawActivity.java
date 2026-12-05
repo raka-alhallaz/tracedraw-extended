@@ -112,6 +112,12 @@ public class TraceDrawActivity extends NativeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(lp);
+        }
         syncWindowLayout();
         textInput = new TextInputView(this);
         addContentView(textInput, new ViewGroup.LayoutParams(1, 1));
@@ -240,6 +246,7 @@ public class TraceDrawActivity extends NativeActivity {
     private void syncWindowLayout() {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
         View decor = getWindow().getDecorView();
+        decor.setFitsSystemWindows(true);
         decor.requestApplyInsets();
         decor.requestLayout();
         readScreenInsets(decor);
