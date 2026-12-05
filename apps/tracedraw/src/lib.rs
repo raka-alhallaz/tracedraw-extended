@@ -1158,7 +1158,7 @@ impl eframe::App for Shell {
             .iter()
             .any(|e| matches!(e, egui::Event::WindowFocused(_)))
         {
-            raw_input.modifiers = egui::Modifiers::NONE;
+            ctx.input_mut(|i| i.modifiers = egui::Modifiers::NONE);
         }
         pen::filter_raw_input(ctx, raw_input);
         // A text box's right-click menu picked last frame (#3798).
