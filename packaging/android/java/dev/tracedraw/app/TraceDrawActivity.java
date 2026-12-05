@@ -112,6 +112,7 @@ public class TraceDrawActivity extends NativeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        syncWindowLayout();
         textInput = new TextInputView(this);
         addContentView(textInput, new ViewGroup.LayoutParams(1, 1));
         // The screen's safe area, read again at every layout (a rotation,
