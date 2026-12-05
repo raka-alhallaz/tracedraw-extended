@@ -538,7 +538,7 @@ fn page_tabs(app: &mut App, ui: &mut Ui, area: Rect) {
             .layout_no_wrap(name.to_string(), font.clone(), Tokens::text())
             .size()
             .x
-            + 24.0
+            + 40.0
     };
     let mut first = app.page_tabs_first.min(n.saturating_sub(1));
     // A new current page: slide just enough for its tab to show whole.
@@ -724,7 +724,7 @@ fn page_tabs(app: &mut App, ui: &mut Ui, area: Rect) {
         } else if resp.hovered() || drop_target {
             Tokens::tool_hover()
         } else {
-            Tokens::panel_dark()
+            Tokens::tab()
         };
         let p = ui.painter();
         p.add(egui::epaint::PathShape::convex_polygon(
@@ -732,10 +732,6 @@ fn page_tabs(app: &mut App, ui: &mut Ui, area: Rect) {
             fill,
             Stroke::NONE,
         ));
-        let edge = Stroke::new(1.0, Tokens::text_dim());
-        p.line_segment([shape[0], shape[3]], edge);
-        p.line_segment([shape[3], shape[2]], edge);
-        p.line_segment([shape[2], shape[1]], edge);
         p.galley(
             Pos2::new(
                 r.center().x - galley.size().x / 2.0,
