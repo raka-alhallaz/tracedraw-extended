@@ -1539,7 +1539,17 @@ pub(crate) fn stacked<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
             ui.spacing_mut().item_spacing.y = -1.0;
             ui.spacing_mut().interact_size.y = ROW;
             ui.spacing_mut().button_padding.y = 0.0;
-            add(ui)
+            egui::Frame::new()
+                .fill(Tokens::field())
+                .stroke(Stroke::new(1.0, Tokens::control_border()))
+                .corner_radius(2.0)
+                .inner_margin(egui::Margin::symmetric(2, 0))
+                .show(ui, |ui| {
+                    ui.visuals_mut().widgets.inactive.bg_stroke = Stroke::NONE;
+                    ui.visuals_mut().widgets.hovered.bg_stroke = Stroke::NONE;
+                    add(ui)
+                })
+                .inner
         },
     )
     .inner
