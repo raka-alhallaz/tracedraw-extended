@@ -2595,8 +2595,18 @@ impl FontSystem {
         // The font database looks in no folder on Android: the system's
         // fonts (Roboto, Noto and the rest) are in these.
         #[cfg(target_os = "android")]
-        for dir in ANDROID_FONT_DIRS {
-            db.load_fonts_dir(dir);
+        {
+            for dir in ANDROID_FONT_DIRS {
+                db.load_fonts_dir(dir);
+            }
+            let clock_ids: Vec<_> = db
+                .faces()
+                .filter(|f| f.families.iter().any(|(name, _)| name.starts_with("AndroidClock")))
+                .map(|f| f.id)
+                .collect();
+            for id in clock_ids {
+                db.remove_face(id);
+            }
         }
         // Fonts the database leaves out as unnamed (#1238).
         #[cfg(not(target_arch = "wasm32"))]
