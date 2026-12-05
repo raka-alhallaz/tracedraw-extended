@@ -2577,11 +2577,6 @@ impl App {
         };
         if temp_pick {
             self.pick_input(response, p, screen, mods);
-            if matches!(self.drag, Drag::Move { .. })
-                && !response.ctx.input(|i| i.pointer.primary_down())
-            {
-                self.drag = Drag::None;
-            }
             return;
         }
         match self.tool {
@@ -3096,6 +3091,8 @@ impl App {
         }
         // The frame of the release counts its move too (#4462).
         let last_move = response.drag_stopped_by(PointerButton::Primary)
+            || (matches!(self.drag, Drag::Move { .. })
+                && !response.ctx.input(|i| i.pointer.primary_down()))
             && self.pointer_moved_this_frame(response);
         if response.dragged_by(PointerButton::Primary) || last_move {
             if matches!(self.drag, Drag::NodeMove { .. }) {
