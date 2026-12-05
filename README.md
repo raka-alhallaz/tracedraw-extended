@@ -52,7 +52,7 @@
 
 - **Perbaikan Pintasan Keyboard Android:** Memperbaiki pemetaan tombol huruf (`A–Z`) dan angka pada keyboard fisik maupun virtual Android agar pintasan bekerja konsisten seperti di Windows (misalnya menekan `P` kini langsung menjalankan *Center to Page*).
 - **Kalibrasi Posisi Kursor Android:** Memperbaiki bug pergeseran koordinat input sehingga posisi kursor internal TraceDraw kini sejajar dan presisi mengikuti kursor sistem Android (tidak lagi meleset ke atas).
-- **Drag Obyek:** Kini obyek bisa digeser dan dipindahkan tanpa harus pick tool, selama kursor berada di center atau node obyek tersebut.
+- **Drag Obyek:** Kini obyek bisa digeser dan dipindahkan tanpa harus pick tool, selama kursor berada di center at  au node obyek tersebut.
 - **Pembaruan Seimbang Desktop & Mobile:** Seluruh fitur dan penyempurnaan dari rilis desktop tetap ikut diperbarui secara berkala.
 
 <br>
@@ -153,7 +153,7 @@
 
 ## Lisensi & Kredit
 
-Dirilis di bawah lisensi ganda **[MIT](LICENSE-MIT)** atau **[Apache-2.0](LICENSE-APACHE)**. Hak Cipta &copy; 2026 Anggota dan Kontributor TraceDraw.  
+Dirilis di bawah lisensi ganda **[MIT](LICENSE-MIT)** atau **[Apache-2.0](LICENSE-APACHE)**. Hak Cipta &copy; 2027 Anggota dan Kontributor TraceDraw.  
 Proyek hulu diciptakan oleh **Ighor Toth** bersama komunitas TraceDraw; cabang **TraceDraw Extended** dikelola oleh **raka-alhallaz**.
 
 <div align="center">
