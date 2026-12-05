@@ -1,3 +1,4 @@
+
 //! File > New: the Create a New Document dialog and the settings it keeps
 //! for the next drawing (see docs/behavior/new-document.md).
 //!
@@ -63,7 +64,7 @@ impl Destination {
                 page_size: "A4".into(),
                 width_mm: a4.width,
                 height_mm: a4.height,
-                units: "mm".into(),
+                units: "cm".into(),
                 dpi: 300.0,
             },
             Destination::Rgb => PresetValues {
@@ -71,7 +72,7 @@ impl Destination {
                 page_size: "A4".into(),
                 width_mm: a4.width,
                 height_mm: a4.height,
-                units: "mm".into(),
+                units: "cm".into(),
                 dpi: 300.0,
             },
             Destination::Web => PresetValues {

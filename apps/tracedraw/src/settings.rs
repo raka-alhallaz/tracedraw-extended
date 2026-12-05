@@ -3095,7 +3095,7 @@ impl Default for Settings {
             system_title_bar: true,
             system_save_dialog: default_system_save_dialog(),
             center_dialogs: true,
-            ui_shadows: true,
+            ui_shadows: false,
             translucent_menus: false,
             menu_opacity: default_menu_opacity(),
             colored_icons: false,
@@ -3149,7 +3149,7 @@ impl Default for Settings {
             printing: Default::default(),
             formats: Default::default(),
             ai: Default::default(),
-            ai_enabled: true,
+            ai_enabled: false,
             ai_vectorize: Default::default(),
             ai_image: None,
             mcp_window: false,
@@ -3429,7 +3429,7 @@ impl Settings {
     pub fn first_run() -> Settings {
         Settings {
             theme: crate::theme::Theme::Light.id().to_string(),
-            colored_icons: true,
+            colored_icons: false,
             ..Settings::default()
         }
     }
@@ -3657,7 +3657,7 @@ pub fn migrate_ai(
 }
 
 fn ai_enabled_default() -> bool {
-    true
+    false
 }
 
 fn default_open_zoom_percent() -> f32 {
@@ -3892,7 +3892,7 @@ mod tests {
     fn a_new_install_starts_dark_with_coloured_icons_and_saved_ones_stay() {
         let s = Settings::first_run();
         assert_eq!(s.theme, "dark");
-        assert!(s.colored_icons);
+        assert!(!s.colored_icons);
         assert_eq!(effective_theme_with(&s, crate::system_prefs::SystemPrefs::default()), "dark");
         let saved = Settings {
             theme: "light".into(),
