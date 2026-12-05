@@ -38,6 +38,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.WindowInsets;
+import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 
 import java.io.ByteArrayOutputStream;
@@ -224,17 +225,11 @@ public class TraceDrawActivity extends NativeActivity {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) {
             syncWindowLayout();
-            final View decor = getWindow().getDecorView();
-            decor.postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    syncWindowLayout();
-                }
-            }, 150);
         }
     }
 
     private void syncWindowLayout() {
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
         View decor = getWindow().getDecorView();
         decor.requestApplyInsets();
         decor.requestLayout();
