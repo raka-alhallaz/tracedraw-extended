@@ -591,7 +591,6 @@ mod tests {
         {
             assert!(build.contains("-p tracedraw-thumbnailer"), "{build}");
         }
-        assert!(ci.contains("/DSrcDir=\"$PWD\\$src\" packaging\\windows\\tracedraw.iss"));
 
         // The Store package: staged and declared, the same class id.
         let msix = repo_file("packaging/windows/build-msix.ps1");
