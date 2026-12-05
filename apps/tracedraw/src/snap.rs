@@ -37,7 +37,7 @@ impl Default for SnapSettings {
     fn default() -> Self {
         SnapSettings {
             grid: false,
-            guides: true,
+            guides: false,
             objects: true,
             page: true,
             pixels: false,
@@ -2428,7 +2428,7 @@ mod tests {
     fn a_move_snaps_onto_a_slanted_guideline() {
         let mut app = app();
         app.snap = SnapSettings {
-            guides: true,
+            guides: false,
             page: false,
             objects: false,
             grid: false,
