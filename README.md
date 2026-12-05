@@ -3,7 +3,7 @@
   <img src="assets/icon/tracedraw-256.png" alt="TraceDraw Extended" width="115">
   <h1>TraceDraw Extended</h1>
   <p>
-    <b>Editor ilustrasi vektor, tata letak halaman, dan cetak profesional <i>open-source</i> berbasis Rust.</b><br>
+    <b>Editor vektor dan cetak profesional <i>open-source</i> berbasis Rust.</b><br>
     Fork langsung dari <a href="https://github.com/tracedraw/tracedraw">TraceDraw</a> dengan peningkatan pengalaman Android serta pembaruan berkelanjutan untuk desktop.
   </p>
 
@@ -52,6 +52,7 @@
 
 - **Perbaikan Pintasan Keyboard Android:** Memperbaiki pemetaan tombol huruf (`A–Z`) dan angka pada keyboard fisik maupun virtual Android agar pintasan bekerja konsisten seperti di Windows (misalnya menekan `P` kini langsung menjalankan *Center to Page*).
 - **Kalibrasi Posisi Kursor Android:** Memperbaiki bug pergeseran koordinat input sehingga posisi kursor internal TraceDraw kini sejajar dan presisi mengikuti kursor sistem Android (tidak lagi meleset ke atas).
+- **Drag Obyek:** Kini obyek bisa digeser dan dipindahkan tanpa harus pick tool, selama kursor berada di center atau node obyek tersebut.
 - **Pembaruan Seimbang Desktop & Mobile:** Seluruh fitur dan penyempurnaan dari rilis desktop tetap ikut diperbarui secara berkala.
 
 <br>
