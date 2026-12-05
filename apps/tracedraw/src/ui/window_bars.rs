@@ -13,6 +13,8 @@ use egui::{Color32, Pos2, Rect, Sense, Stroke, Ui, Vec2};
 
 /// Height of the bottom row and width of the vertical scrollbar.
 pub const BAR: f32 = 17.0;
+/// Thickness of the thin overlay-style scrollbars.
+const SCROLL_THICK: f32 = 8.0;
 /// One click on a scroll arrow moves the view this many pixels.
 pub(crate) const LINE: f32 = 40.0;
 
@@ -25,13 +27,18 @@ pub fn window_bars(app: &mut App, ui: &mut Ui, full: Rect, canvas: Rect, ruler: 
         Pos2::new(full.min.x, full.max.y - BAR),
         Pos2::new(full.max.x - BAR, full.max.y),
     );
+    let hbar = Rect::from_min_max(
+        Pos2::new(full.min.x + ruler, row.min.y - SCROLL_THICK),
+        Pos2::new(full.max.x - SCROLL_THICK, row.min.y),
+    );
     let vbar = Rect::from_min_max(
-        Pos2::new(full.max.x - BAR, full.min.y + ruler),
-        Pos2::new(full.max.x, full.max.y - BAR),
+        Pos2::new(full.max.x - SCROLL_THICK, full.min.y + ruler),
+        Pos2::new(full.max.x, row.min.y - SCROLL_THICK),
     );
     let corner = Rect::from_min_max(Pos2::new(full.max.x - BAR, full.max.y - BAR), full.max);
     p.rect_filled(row, 0.0, Tokens::panel());
     if scrollbars {
+        p.rect_filled(hbar, 0.0, Tokens::panel());
         p.rect_filled(vbar, 0.0, crate::theme::Tokens::panel());
     }
     p.rect_filled(corner, 0.0, Tokens::panel());
