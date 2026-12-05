@@ -2777,12 +2777,12 @@ impl Default for ColorPrefs {
     fn default() -> Self {
         ColorPrefs {
             rgb_profile: "sRGB IEC61966-2.1".into(),
-            cmyk_profile: "Generic CMYK (open)".into(),
+            cmyk_profile: "ISO Coated v2 300% (ECI)".into(),
             intent: "Relative colorimetric".into(),
             black_point_compensation: true,
             proof_profile: "Generic CMYK (open)".into(),
             rgb_profile_path: String::new(),
-            cmyk_profile_path: String::new(),
+            cmyk_profile_path: "assets/icc/ISOcoated_v2_300_eci.icc".into(),
             gray_profile: "Gray Gamma 2.2".into(),
             gray_profile_path: String::new(),
             preset: String::new(),
