@@ -2558,6 +2558,18 @@ impl App {
             self.click_select(p, mods);
             return;
         }
+        let temp_pick = is_drawing_tool_for_temp_pick(self.tool)
+            && (matches!(self.drag, Drag::Move { .. })
+                || self.snap_mark.get().is_some_and(|t| {
+                    matches!(
+                        t.mode,
+                        crate::snap_points::SnapMode::Center | crate::snap_points::SnapMode::Node
+                    )
+                }));
+        if temp_pick {
+            self.pick_input(response, p, screen, mods);
+            return;
+        }
         match self.tool {
             Tool::Pick | Tool::FreeformPick => self.pick_input(response, p, screen, mods),
             Tool::Shape => {
@@ -7350,6 +7362,40 @@ fn letters_path(app: &App, s: &tracedraw_core::Shape) -> tracedraw_core::geometr
         add(&c, &mut out);
     }
     out
+}
+
+/// Tools from the six drawing groups (Freehand, Brush, Variable Outline,
+/// Rectangle, Ellipse, Polygon) that temporarily act as Pick when hovering
+/// an object's center or node.
+fn is_drawing_tool_for_temp_pick(tool: Tool) -> bool {
+    matches!(
+        tool,
+        Tool::Freehand
+            | Tool::TwoPointLine
+            | Tool::Bezier
+            | Tool::Pen
+            | Tool::BSpline
+            | Tool::CurvaturePen
+            | Tool::Polyline
+            | Tool::ThreePointCurve
+            | Tool::BrushStrokes
+            | Tool::PainterlyBrush
+            | Tool::ShapeRecognition
+            | Tool::Sketch
+            | Tool::VariableOutline
+            | Tool::Rectangle
+            | Tool::ThreePointRectangle
+            | Tool::Ellipse
+            | Tool::ThreePointEllipse
+            | Tool::Polygon
+            | Tool::Star
+            | Tool::Spiral
+            | Tool::CommonShapes
+            | Tool::ActionLines
+            | Tool::Balloon
+            | Tool::GraphPaper
+            | Tool::ShapeGenerator
+    )
 }
 
 /// Maps a single-character `Event::Text` to `(Key, Modifiers)` for platforms
