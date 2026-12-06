@@ -2329,6 +2329,13 @@ pub fn property_bar(app: &mut App, ui: &mut Ui) {
         }
         // Draw Inside on the bars of the tools that draw (#3407).
         crate::draw_inside::draw_inside_toggle(app, ui);
+        if !app.selection.is_empty() {
+            if crate::ui::propbar::on_bar(app, crate::ui::propbar::MORE_NUDGE) {
+                vsep(ui);
+                crate::ui::propbar::nudge_part(app, ui);
+            }
+            crate::ui::propbar::more_button(app, ui);
+        }
     });
 }
 
@@ -2462,12 +2469,7 @@ fn object_properties(app: &mut App, ui: &mut Ui) {
     // The radius of the object's Gaussian Blur, when it has one (#4091).
     crate::blur_bar::blur_part(app, ui);
     // The nudge distances, at hand while objects are moved with the
-    // arrow keys (#2608): under "···" unless put on the bar (#4568).
-    if crate::ui::propbar::on_bar(app, crate::ui::propbar::MORE_NUDGE) {
-        vsep(ui);
-        crate::ui::propbar::nudge_part(app, ui);
-    }
-    crate::ui::propbar::more_button(app, ui);
+    // arrow keys (#2608): moved to the end of property_bar.
 }
 
 /// The bitmap part of the Pick tool's property bar: the commands of the
