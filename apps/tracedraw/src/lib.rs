@@ -1150,7 +1150,25 @@ impl eframe::App for Shell {
         // What Android's on-screen keyboard typed (#1309).
         soft_keyboard::take_into(raw_input);
         #[cfg(target_os = "android")]
-        crate::android::keyboard::take_physical_keys(raw_input);
+        {
+            crate::android::keyboard::take_physical_keys(raw_input);
+            // Avoid double-typing when both IME Commit and Event::Text arrive
+            // for the same key press on Android.
+            let commits: Vec<String> = raw_input
+                .events
+                .iter()
+                .filter_map(|e| match e {
+                    egui::Event::Ime(egui::ImeEvent::Commit(s)) => Some(s.clone()),
+                    _ => None,
+                })
+                .collect();
+            if !commits.is_empty() {
+                raw_input.events.retain(|e| match e {
+                    egui::Event::Text(t) => !commits.contains(t),
+                    _ => true,
+                });
+            }
+        }
         // Clear stuck modifiers (e.g. Alt/Shift from Alt+Tab or app switching)
         // when the window loses or regains focus.
         if raw_input
