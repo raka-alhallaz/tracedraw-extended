@@ -3154,7 +3154,7 @@ impl Default for Settings {
             ai_image: None,
             mcp_window: false,
             check_updates: true,
-            update_check_asked: false,
+            update_check_asked: true,
             last_update_check: 0,
             skipped_update: String::new(),
             pending_update: String::new(),
