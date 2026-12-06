@@ -141,7 +141,7 @@ impl Default for NewDocSettings {
             pages: 1,
             values: PresetValues::default(),
             rgb_profile: "sRGB IEC61966-2.1".into(),
-            cmyk_profile: "Generic CMYK (open)".into(),
+            cmyk_profile: "ISO Coated v2 300% (ECI)".into(),
             gray_profile: GRAY_PROFILES[0].into(),
             intent: INTENTS[1].into(),
             saved_presets: Vec::new(),
@@ -1157,7 +1157,7 @@ mod tests {
         };
         let doc = s.build("U".into());
         assert_eq!(doc.metadata.gray_profile, "Gray Gamma 2.2");
-        assert_eq!(doc.metadata.cmyk_profile, "Generic CMYK (open)");
+        assert_eq!(doc.metadata.cmyk_profile, "ISO Coated v2 300% (ECI)");
     }
 
     #[test]
