@@ -817,11 +817,11 @@ pub fn visuals() -> Visuals {
     // Text on the picked fill: the accent on light themes, white on dark
     // ones (the accent would not read on the dark blue).
     v.selection.stroke = egui::Stroke::new(
-        0.5,
+        1.0,
         if theme().is_dark() {
             Color32::WHITE
         } else {
-            Tokens::selected_row_line()
+            Tokens::text()
         },
     );
     v.hyperlink_color = if theme().is_dark() {
