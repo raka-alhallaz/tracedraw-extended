@@ -896,6 +896,7 @@ pub fn objects(app: &mut App, ui: &mut Ui) {
         let index = doc.pages.iter().position(|p| p.id == app.page).unwrap_or(0);
         let active = app.active_layer();
         ui.spacing_mut().item_spacing.y = 0.0;
+        let all = false;
         let needle = layer_needle(ui);
         for page in doc.pages.iter().filter(|p| {
             p.id == app.page
@@ -1688,6 +1689,7 @@ fn layer_rows(
         let (away, here) = spread_borrowed(app, at.page, layer.id);
         // A search that the layer's own name does not answer lists only
         // the objects that do, and the groups holding them (#4258).
+        let all = false;
         let needle = layer_needle(ui);
         act.object_filter = if needle.is_empty() || layer_name_hit(layer, &needle) {
             String::new()
