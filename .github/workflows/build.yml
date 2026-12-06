@@ -44,16 +44,16 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: android-arm64
-      - name: Cache Android SDK platform-36
+      - name: Cache Android SDK platform-36 & bundletool
         uses: actions/cache@v4
         with:
-          path: ${{ env.ANDROID_HOME }}/platforms/android-36
-          key: ${{ runner.os }}-android-platform-36
+          path: |
+            ${{ env.ANDROID_HOME }}/platforms/android-36
+            dist-android/tools
+          key: ${{ runner.os }}-android-sdk36-bundletool-1.18.1
       - name: Build
         env:
           ANDROID_ABIS: arm64-v8a
-          ORG_GRADLE_PROJECT_org.gradle.caching: "true"
-          ORG_GRADLE_PROJECT_org.gradle.parallel: "true"
         run: |
           export ANDROID_NDK_HOME="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
           echo "NDK $ANDROID_NDK_HOME, SDK $ANDROID_HOME"
