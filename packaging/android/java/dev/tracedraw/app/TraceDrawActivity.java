@@ -275,7 +275,16 @@ public class TraceDrawActivity extends NativeActivity {
             if (code == KeyEvent.KEYCODE_DEL
                     || code == KeyEvent.KEYCODE_FORWARD_DEL
                     || code == KeyEvent.KEYCODE_ENTER) {
-                return textInput.dispatchKeyEvent(event);
+                if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                    if (code == KeyEvent.KEYCODE_DEL) {
+                        nativeImeDelete(1, 0);
+                    } else if (code == KeyEvent.KEYCODE_FORWARD_DEL) {
+                        nativeImeDelete(0, 1);
+                    } else {
+                        nativeImeCommit("\n");
+                    }
+                }
+                return true;
             }
         }
         return super.dispatchKeyEvent(event);
