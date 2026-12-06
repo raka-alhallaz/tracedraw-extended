@@ -2956,7 +2956,7 @@ pub fn outline_part(app: &mut App, ui: &mut Ui) {
     };
     let _ = stroke;
     let mix = app.selection_stroke_mix();
-    if let Some(u) = outline_unit_combo(ui, "outline_units_bar", app.outline_units()) {
+    if let Some(u) = outline_unit_combo(ui, "outline_units_bar", app.units) {
         app.set_outline_units(u);
     }
     // Line style: solid or one of the dash presets.
