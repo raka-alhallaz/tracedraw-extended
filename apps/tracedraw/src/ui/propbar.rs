@@ -2606,7 +2606,7 @@ pub fn outline_text(app: &App, width: Option<f64>) -> String {
     match width {
         None => tr("toolbar.none"),
         Some(w) if w <= tracedraw_core::Stroke::HAIRLINE + 1e-9 => tr("toolbar.hairline"),
-        Some(w) => outline_width_label(w, app.outline_units()),
+        Some(w) => outline_width_label(w, app.units),
     }
 }
 
