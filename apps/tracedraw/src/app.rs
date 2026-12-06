@@ -9717,7 +9717,7 @@ impl App {
             .first_paint_target()
             .and_then(|s| s.stroke.as_ref().map(|k| k.width));
         if let Some(Some(w)) =
-            crate::ui::propbar::outline_width_step(width, up, self.outline_units())
+            crate::ui::propbar::outline_width_step(width, up, self.units)
         {
             self.apply_outline_width(w);
         }
