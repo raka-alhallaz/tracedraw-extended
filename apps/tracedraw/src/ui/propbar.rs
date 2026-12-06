@@ -1908,14 +1908,6 @@ pub fn page_bar(app: &mut App, ui: &mut Ui) {
 /// Options > Rulers sets, here with nothing selected and with objects
 /// selected so they change without opening the dialog (#2608).
 pub fn nudge_part(app: &mut App, ui: &mut Ui) {
-    tip_row(ui, Pic::Nudge, "toolbar.nudge_tip", |ui| {
-        if let Some(n) = distance(ui, app, app.nudge_mm, 84.0, Some(0.1)) {
-            if n > 0.0 {
-                app.nudge_mm = n;
-            }
-        }
-        nudge_presets_menu(app, ui);
-    });
     let (sup, micro) = (app.settings.super_nudge_mm, app.settings.micro_nudge_mm);
     let (mut new_sup, mut new_micro) = (None, None);
     stacked(ui, |ui| {
@@ -1932,6 +1924,14 @@ pub fn nudge_part(app: &mut App, ui: &mut Ui) {
     if let Some(v) = new_micro.filter(|v| *v > 0.0) {
         app.settings.micro_nudge_mm = v;
     }
+    tip_row(ui, Pic::Nudge, "toolbar.nudge_tip", |ui| {
+        if let Some(n) = distance(ui, app, app.nudge_mm, 84.0, Some(0.1)) {
+            if n > 0.0 {
+                app.nudge_mm = n;
+            }
+        }
+        nudge_presets_menu(app, ui);
+    });
 }
 
 /// The list beside the Nudge field (#4797): the kept distances, one click
@@ -2501,31 +2501,9 @@ pub fn object_bar(app: &mut App, ui: &mut Ui) {
     // The lock over the 100% button, which makes the size as it is now
     // read 100% in the scale fields (#2761); stacked so the bar keeps its
     // width.
-    stacked(ui, |ui| {
-        let w = btn().max(30.0);
-        let (rect, resp) = ui.allocate_exact_size(Vec2::new(w, ROW), Sense::click());
-        frame(ui, rect, resp.hovered(), locked);
-        draw_pic(
-            ui.painter(),
-            Rect::from_center_size(rect.center(), Vec2::splat(ROW - 4.0)),
-            Pic::Lock(locked),
-            icon_color(true),
-        );
-        if resp.rich_tip(tr("toolbar.lock_ratio")).clicked() {
-            app.scale_locked = !locked;
-        }
-        if ui
-            .add_sized(
-                [w, ROW],
-                egui::Button::new(egui::RichText::new("100%").size(10.0))
-                    .wrap_mode(egui::TextWrapMode::Extend),
-            )
-            .rich_tip(crate::ui::tips::keyed("toolbar.scale_set_100"))
-            .clicked()
-        {
-            app.set_scale_as_100();
-        }
-    });
+    if pic_button(ui, Pic::Lock(locked), &tr("toolbar.lock_ratio"), true, locked).clicked() {
+        app.scale_locked = !locked;
+    }
     if let Some((nw, nh)) = size {
         if let Some((sx, sy)) = size_scale((w, h), (nw, nh)) {
             scale = Some(
@@ -2543,6 +2521,22 @@ pub fn object_bar(app: &mut App, ui: &mut Ui) {
         draw_label_pic(ui, Pic::Rotate);
         rotation_field(app, ui, refp);
     });
+    sep(ui);
+    {
+        let mix = app.selection_stroke_mix();
+        let width = app
+            .selection
+            .first()
+            .and_then(|id| app.doc().shape(*id).ok())
+            .and_then(|s| s.1.stroke.as_ref().map(|st| st.width));
+        label_pic(ui, Pic::Pen, &tr("toolbar.outline_width"));
+        let wheel = !app.selection.is_empty();
+        match outline_width_box(app, ui, width, mix.presence, wheel) {
+            Some(None) => set_no_outline(app),
+            Some(Some(w)) => app.apply_outline_width(w),
+            None => {}
+        }
+    }
     sep(ui);
     if pic_button(ui, Pic::MirrorH, &tr("toolbar.mirror_h"), true, false).clicked() {
         app.mirror(true);
@@ -2817,7 +2811,7 @@ fn outline_width_box(
             ui.data_mut(|d| d.remove::<String>(id));
             let escaped = ui.input(|i| i.key_pressed(egui::Key::Escape));
             if !escaped && buf != shown {
-                picked = parse_outline_width(&buf, app.outline_units());
+                picked = parse_outline_width(&buf, app.units);
             }
         }
         let (arrow_rect, arrow) = ui.allocate_exact_size(
@@ -2960,23 +2954,8 @@ pub fn outline_part(app: &mut App, ui: &mut Ui) {
     } else {
         first.as_ref().and_then(|s| s.stroke.clone())
     };
+    let _ = stroke;
     let mix = app.selection_stroke_mix();
-    label_pic(ui, Pic::Pen, &tr("toolbar.outline_width"));
-    let width = stroke.as_ref().map(|s| s.width);
-    // The wheel changes the selection's outline only, never asks about
-    // the outline of new objects at each notch.
-    let wheel = !app.selection.is_empty();
-    match outline_width_box(
-        app,
-        ui,
-        width,
-        mix.presence || mix.has(StrokeField::Width),
-        wheel,
-    ) {
-        Some(None) => set_no_outline(app),
-        Some(Some(w)) => app.apply_outline_width(w),
-        None => {}
-    }
     if let Some(u) = outline_unit_combo(ui, "outline_units_bar", app.outline_units()) {
         app.set_outline_units(u);
     }
