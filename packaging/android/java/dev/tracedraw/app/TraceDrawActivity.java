@@ -253,6 +253,12 @@ public class TraceDrawActivity extends NativeActivity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (keyboardWanted
+                && event.getAction() == KeyEvent.ACTION_DOWN
+                && event.getKeyCode() == KeyEvent.KEYCODE_DEL) {
+            nativeImeDelete(1, 0);
+            return true;
+        }
         if (!keyboardWanted
                 && event.getAction() == KeyEvent.ACTION_DOWN
                 && !event.isCtrlPressed()
@@ -262,6 +268,14 @@ public class TraceDrawActivity extends NativeActivity {
             if (ch >= 32 && ch <= 126) {
                 nativePhysicalKey(ch, event.isShiftPressed());
                 return true;
+            }
+        }
+        if (keyboardWanted && textInput != null) {
+            int code = event.getKeyCode();
+            if (code == KeyEvent.KEYCODE_DEL
+                    || code == KeyEvent.KEYCODE_FORWARD_DEL
+                    || code == KeyEvent.KEYCODE_ENTER) {
+                return textInput.dispatchKeyEvent(event);
             }
         }
         return super.dispatchKeyEvent(event);
