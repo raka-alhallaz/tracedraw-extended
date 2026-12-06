@@ -740,7 +740,11 @@ pub fn objects_docker(app: &mut App, ui: &mut Ui) {
     }
     let out = scroll.show(ui, |ui| {
         ui.set_width(ui.available_width());
+        let prev_sel = app.selection.clone();
         objects(app, ui);
+        if app.selection != prev_sel && !app.selection.is_empty() {
+            app.selection_from_objects = true;
+        }
     });
     ui.ctx().data_mut(|d| {
         d.insert_temp(
