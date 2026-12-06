@@ -896,10 +896,9 @@ pub fn objects(app: &mut App, ui: &mut Ui) {
         let index = doc.pages.iter().position(|p| p.id == app.page).unwrap_or(0);
         let active = app.active_layer();
         ui.spacing_mut().item_spacing.y = 0.0;
-        let all = app.settings.objects_all_pages;
         let needle = layer_needle(ui);
         for page in doc.pages.iter().filter(|p| {
-            (all || p.id == app.page)
+            p.id == app.page
                 && (needle.is_empty() || p.layers.iter().any(|l| layer_hit(l, &needle)))
         }) {
             let current = page.id == app.page;
@@ -2010,6 +2009,7 @@ pub(crate) fn open_row_menu(app: &mut App, id: ShapeId, pos: Pos2) {
         app.context_locked = Some(id);
     } else if !app.selection.contains(&id) {
         app.select(vec![id]);
+        app.selection_from_objects = true;
     }
     app.context_docker = Some(id);
     app.context_menu = Some((pos, centre));
@@ -4660,6 +4660,7 @@ fn select_clip_content(app: &mut App, id: ShapeId) -> bool {
     }
     if app.doc().shape(id).is_ok() {
         app.select(vec![id]);
+        app.selection_from_objects = true;
     }
     true
 }
@@ -5472,6 +5473,7 @@ pub(crate) mod tests {
         assert!(app.doc().all_layers().any(|l| l.id == layer && l.name == "Cut lines"));
         // F2 over the list starts it for the one selected object.
         app.select(vec![id]);
+        app.selection_from_objects = true;
         rename_selected_in_place(&mut app, &ctx);
         assert_eq!(inline_rename_target(&ctx), Some(RenameTarget::Object(id)));
     }
@@ -6525,6 +6527,7 @@ pub(crate) mod tests {
         let mut app = App::headless();
         let id = app.new_shape(rect_kind()).expect("shape");
         app.select(vec![id]);
+        app.selection_from_objects = true;
         new_master_layer(&mut app, MasterScope::Odd);
         let layer = app.doc().pages[0].layers[0].id;
         for collapsed in [false, true] {
@@ -6932,6 +6935,7 @@ pub(crate) mod tests {
         let only = app.doc().pages[0].layers[0].id;
         let id = app.new_shape(rect_kind()).expect("shape");
         app.select(vec![id]);
+        app.selection_from_objects = true;
         delete_current(&mut app);
         assert!(app.doc().find_shape(id).is_none());
         // A page keeps its last layer.
@@ -7078,6 +7082,7 @@ pub(crate) mod tests {
         app.selected_layers = vec![first, second];
         let id = app.new_shape(rect_kind()).expect("shape");
         app.select(vec![id]);
+        app.selection_from_objects = true;
         assert!(app.selected_layers.is_empty(), "objects let the layers go");
         assert_eq!(app.selection, vec![id]);
     }
@@ -8939,6 +8944,7 @@ mod context_menu_settings_tests {
         new_layer(&mut app);
         let destination = app.active_layer();
         app.select(vec![id]);
+        app.selection_from_objects = true;
         app.settings
             .context_menus
             .set_visible("objects_object", "docker.move_to_layer", false);
@@ -8967,6 +8973,7 @@ mod context_menu_settings_tests {
         assert_eq!(layer_holding(&app, *copy), destination);
         app.undo();
         app.select(vec![id]);
+        app.selection_from_objects = true;
         app.settings
             .context_menus
             .set_visible("objects_object", "docker.copy_to_layer", false);
