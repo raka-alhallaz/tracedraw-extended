@@ -1431,7 +1431,7 @@ fn default_desktop() -> [u8; 3] {
 const UPGRADES: u32 = 11;
 
 fn default_outline_units() -> String {
-    "pt".into()
+    "cm".into()
 }
 
 fn default_spiral_expansion() -> u32 {
