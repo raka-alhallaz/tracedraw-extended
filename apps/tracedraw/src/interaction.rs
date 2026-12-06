@@ -2569,7 +2569,7 @@ impl App {
                         t.mode,
                         crate::snap_points::SnapMode::Center | crate::snap_points::SnapMode::Node
                     )
-                })
+                }) && self.hit_test(p).is_some()
             } else {
                 false
             }
