@@ -1869,8 +1869,6 @@ pub fn page_bar(app: &mut App, ui: &mut Ui) {
     app.units = u;
     crate::ui::dimension_bar::drawing_scale_combo(app, ui, "page_drawing_scale");
     sep(ui);
-    nudge_part(app, ui);
-    sep(ui);
     let dup = app.duplicate_offset;
     let mut new_dup = None;
     stacked(ui, |ui| {
@@ -1901,6 +1899,8 @@ pub fn page_bar(app: &mut App, ui: &mut Ui) {
     {
         app.settings.treat_all_filled = !filled;
     }
+    sep(ui);
+    nudge_part(app, ui);
 }
 
 /// The nudge distances the arrow keys move the selection by: Nudge, then
@@ -2724,7 +2724,7 @@ fn outline_list_size(app: &App, ui: &Ui) -> (f32, f32) {
             .size()
             .x
     };
-    let presets = outline_width_presets(app.outline_units());
+    let presets = outline_width_presets(app.units);
     let widest = presets
         .iter()
         .map(|w| measure(outline_text(app, Some(*w))))
@@ -2867,7 +2867,7 @@ fn outline_width_box(
             ui.data_mut(|d| d.remove::<String>(id));
             let mut w = width;
             for _ in 0..steps.unsigned_abs().min(64) {
-                match outline_width_step(w, steps > 0, app.outline_units()) {
+                match outline_width_step(w, steps > 0, app.units) {
                     Some(next) => w = next,
                     None => break,
                 }
@@ -2894,7 +2894,7 @@ fn outline_width_box(
                 ui.memory_mut(|m| m.surrender_focus(id));
                 let mut w = width;
                 for _ in 0..steps.unsigned_abs().min(64) {
-                    match outline_width_step(w, steps > 0, app.outline_units()) {
+                    match outline_width_step(w, steps > 0, app.units) {
                         Some(next) => w = next,
                         None => break,
                     }
