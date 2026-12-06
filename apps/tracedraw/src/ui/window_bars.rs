@@ -12,7 +12,7 @@ use crate::ui::tips::RichTip;
 use egui::{Color32, Pos2, Rect, Sense, Stroke, Ui, Vec2};
 
 /// Height of the bottom row and width of the vertical scrollbar.
-pub const BAR: f32 = 17.0;
+pub const BAR: f32 = 22.0;
 /// Thickness of the thin overlay-style scrollbars.
 const SCROLL_THICK: f32 = 8.0;
 /// One click on a scroll arrow moves the view this many pixels.
@@ -538,7 +538,7 @@ fn page_tabs(app: &mut App, ui: &mut Ui, area: Rect) {
             .layout_no_wrap(name.to_string(), font.clone(), Tokens::text())
             .size()
             .x
-            + 40.0
+            + 56.0
     };
     let mut first = app.page_tabs_first.min(n.saturating_sub(1));
     // A new current page: slide just enough for its tab to show whole.
