@@ -1147,6 +1147,20 @@ impl eframe::App for Shell {
     /// screen (#850, see `pen.rs`).
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
         system_chars::take_into(raw_input);
+        // On Android, TextInputView already sends Backspace/Delete/Enter via
+        // soft_keyboard; drop winit's duplicate Key events before take_into.
+        #[cfg(target_os = "android")]
+        if ctx.egui_wants_keyboard_input() {
+            raw_input.events.retain(|e| {
+                !matches!(
+                    e,
+                    egui::Event::Key {
+                        key: egui::Key::Backspace | egui::Key::Delete | egui::Key::Enter,
+                        ..
+                    }
+                )
+            });
+        }
         // What Android's on-screen keyboard typed (#1309).
         soft_keyboard::take_into(raw_input);
         #[cfg(target_os = "android")]
