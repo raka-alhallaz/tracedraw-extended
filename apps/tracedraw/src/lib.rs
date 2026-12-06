@@ -1156,9 +1156,19 @@ impl eframe::App for Shell {
             // ImeEvent::Commit when a text field has focus; drop Event::Text
             // so symbols (=, -, etc.) and letters never double across frames.
             if ctx.egui_wants_keyboard_input() {
-                raw_input
-                    .events
-                    .retain(|e| !matches!(e, egui::Event::Text(_)));
+                let mut seen_nav = std::collections::HashSet::new();
+                raw_input.events.retain(|e| match e {
+                    egui::Event::Text(_) => false,
+                    egui::Event::Key {
+                        key:
+                            k @ (egui::Key::Backspace
+                            | egui::Key::Delete
+                            | egui::Key::Enter),
+                        pressed: true,
+                        ..
+                    } => seen_nav.insert(*k),
+                    _ => true,
+                });
             }
         }
         // Clear stuck modifiers (e.g. Alt/Shift from Alt+Tab or app switching)
