@@ -802,7 +802,7 @@ pub fn visuals() -> Visuals {
     v.widgets.inactive.weak_bg_fill = Tokens::button();
     v.widgets.inactive.bg_stroke = egui::Stroke::new(1.0, Tokens::control_border());
     v.widgets.inactive.fg_stroke.color = Tokens::text();
-    v.widgets.hovered.bg_stroke = egui::Stroke::new(1.0, Tokens::ACCENT);
+    v.widgets.hovered.bg_stroke = egui::Stroke::new(1.0, Tokens::control_border());
     v.widgets.active.bg_stroke = egui::Stroke::new(1.0, Tokens::ACCENT);
     v.widgets.hovered.bg_fill = Tokens::tool_hover();
     v.widgets.hovered.weak_bg_fill = Tokens::tool_hover();
@@ -816,11 +816,14 @@ pub fn visuals() -> Visuals {
     v.selection.bg_fill = Tokens::tool_active();
     // Text on the picked fill: the accent on light themes, white on dark
     // ones (the accent would not read on the dark blue).
-    v.selection.stroke.color = if theme().is_dark() {
-        Color32::WHITE
-    } else {
-        Tokens::ACCENT
-    };
+    v.selection.stroke = egui::Stroke::new(
+        0.5,
+        if theme().is_dark() {
+            Color32::WHITE
+        } else {
+            Tokens::selected_row_line()
+        },
+    );
     v.hyperlink_color = if theme().is_dark() {
         Color32::from_rgb(0x5C, 0xB2, 0xFF)
     } else {
