@@ -3409,6 +3409,7 @@ fn select_layer_objects(app: &mut App, layer: LayerId) -> bool {
     app.picked_layer = Some(layer);
     app.selected_layers.clear();
     app.select(ids);
+    app.selection_from_objects = true;
     true
 }
 
