@@ -609,7 +609,7 @@ pub(crate) fn commands(
                 ui.painter().rect_stroke(
                     rect.shrink(0.5),
                     0.0,
-                    Stroke::new(1.0, Tokens::ACCENT),
+                    Stroke::new(1.0, Tokens::control_border()),
                     egui::StrokeKind::Inside,
                 );
             }
