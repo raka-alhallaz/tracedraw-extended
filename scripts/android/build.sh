@@ -142,7 +142,7 @@ for ABI in $ABIS; do
     cp "$out/build/resources.apk" "$out/build/unsigned.apk"
     (cd "$out/build" && zip -q -r unsigned.apk "lib/$ABI" classes.dex)
     "$ZIPALIGN" -f -p 4 "$out/build/unsigned.apk" "$out/build/aligned.apk"
-    apk="$out/tracedraw-$version-android-$ABI-debug.apk"
+    apk="$out/tracedraw-$version-android-$ABI-release.apk"
     "$APKSIGNER" sign --ks "$ks" --ks-pass pass:android --key-pass pass:android \
         --ks-key-alias androiddebugkey --min-sdk-version "$API" --out "$apk" "$out/build/aligned.apk"
     "$APKSIGNER" verify --min-sdk-version "$API" "$apk"
