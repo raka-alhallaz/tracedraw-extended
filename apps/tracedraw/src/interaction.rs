@@ -6773,16 +6773,10 @@ impl App {
         for (key, mods) in &presses {
             if self.selection_from_objects && !self.selection.is_empty() {
                 if *key == Key::ArrowUp && mods.matches_exact(Modifiers::NONE) {
-                    self.order(1);
+                    self.step_object_selection(true);
                     return;
                 } else if *key == Key::ArrowDown && mods.matches_exact(Modifiers::NONE) {
-                    self.order(2);
-                    return;
-                } else if *key == Key::ArrowUp && mods.matches_exact(Modifiers::SHIFT) {
-                    self.order(0);
-                    return;
-                } else if *key == Key::ArrowDown && mods.matches_exact(Modifiers::SHIFT) {
-                    self.order(3);
+                    self.step_object_selection(false);
                     return;
                 }
             }
@@ -7396,6 +7390,37 @@ fn letters_path(app: &App, s: &tracedraw_core::Shape) -> tracedraw_core::geometr
         add(&c, &mut out);
     }
     out
+}
+
+impl App {
+    /// Moves the selection one object up or down in the active page's
+    /// Objects Docker display order (top-to-bottom).
+    fn step_object_selection(&mut self, up: bool) {
+        let Some(&cur) = self.selection.first() else {
+            return;
+        };
+        let Ok(page) = self.doc().page(self.page) else {
+            return;
+        };
+        let mut ids = Vec::new();
+        for layer in page.layers.iter().rev() {
+            for shape in layer.shapes.iter().rev() {
+                ids.push(shape.id);
+            }
+        }
+        let Some(pos) = ids.iter().position(|&id| id == cur) else {
+            return;
+        };
+        let next = if up {
+            pos.saturating_sub(1)
+        } else {
+            (pos + 1).min(ids.len().saturating_sub(1))
+        };
+        if next != pos {
+            self.select(vec![ids[next]]);
+            self.selection_from_objects = true;
+        }
+    }
 }
 
 /// Tools from the six drawing groups (Freehand, Brush, Variable Outline,
