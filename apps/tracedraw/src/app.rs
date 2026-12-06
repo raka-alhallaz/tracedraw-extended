@@ -2100,6 +2100,8 @@ pub struct App {
     pub recovery_offer: Vec<crate::recovery::Found>,
     /// Help > Mark New Features: the menus mark what is new.
     pub highlight_whats_new: bool,
+    /// True when the current selection was clicked in the Objects docker.
+    pub selection_from_objects: bool,
     /// Help > Updates and the daily check at start.
     pub updates: crate::updates::Checker,
     /// Help > Updates, Install: an AppImage replaced in place.
@@ -3989,6 +3991,7 @@ impl App {
             session: None,
             recovery_offer: Vec::new(),
             highlight_whats_new: false,
+            selection_from_objects: false,
             updates: Default::default(),
             installer: Default::default(),
             update_card_hidden: false,

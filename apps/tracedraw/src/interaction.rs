@@ -2556,6 +2556,7 @@ impl App {
                 return;
             }
             self.click_select(p, mods);
+            self.selection_from_objects = false;
             return;
         }
         let temp_pick = if is_drawing_tool_for_temp_pick(self.tool) {
@@ -6770,6 +6771,21 @@ impl App {
         // (Document Setup > Rulers).
         let mut d = Vec2::ZERO;
         for (key, mods) in &presses {
+            if self.selection_from_objects && !self.selection.is_empty() {
+                if *key == Key::ArrowUp && mods.matches_exact(Modifiers::NONE) {
+                    self.order(1);
+                    return;
+                } else if *key == Key::ArrowDown && mods.matches_exact(Modifiers::NONE) {
+                    self.order(2);
+                    return;
+                } else if *key == Key::ArrowUp && mods.matches_exact(Modifiers::SHIFT) {
+                    self.order(0);
+                    return;
+                } else if *key == Key::ArrowDown && mods.matches_exact(Modifiers::SHIFT) {
+                    self.order(3);
+                    return;
+                }
+            }
             let step = if mods.matches_exact(Modifiers::NONE) {
                 self.nudge_mm
             } else if mods.matches_exact(Modifiers::SHIFT) {
