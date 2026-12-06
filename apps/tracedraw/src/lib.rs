@@ -1152,21 +1152,13 @@ impl eframe::App for Shell {
         #[cfg(target_os = "android")]
         {
             crate::android::keyboard::take_physical_keys(raw_input);
-            // Avoid double-typing when both IME Commit and Event::Text arrive
-            // for the same key press on Android.
-            let commits: Vec<String> = raw_input
-                .events
-                .iter()
-                .filter_map(|e| match e {
-                    egui::Event::Ime(egui::ImeEvent::Commit(s)) => Some(s.clone()),
-                    _ => None,
-                })
-                .collect();
-            if !commits.is_empty() {
-                raw_input.events.retain(|e| match e {
-                    egui::Event::Text(t) => !commits.contains(t),
-                    _ => true,
-                });
+            // On Android, TextInputView already sends typed characters via
+            // ImeEvent::Commit when a text field has focus; drop Event::Text
+            // so symbols (=, -, etc.) and letters never double across frames.
+            if ctx.egui_wants_keyboard_input() {
+                raw_input
+                    .events
+                    .retain(|e| !matches!(e, egui::Event::Text(_)));
             }
         }
         // Clear stuck modifiers (e.g. Alt/Shift from Alt+Tab or app switching)
