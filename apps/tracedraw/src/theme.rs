@@ -650,16 +650,16 @@ fn icon_button_in(t: Theme, hovered: bool, on: bool) -> Option<(Color32, egui::S
     let on_line = if dark {
         Color32::from_rgb(0x5C, 0xB2, 0xFF)
     } else {
-        Tokens::ACCENT
+        p.selected_row_line
     };
     let hover_fill = if dark {
         p.panel.lerp_to_gamma(p.selected_row, 0.6)
     } else {
-        p.selected_row
+        p.tool_hover
     };
     match (hovered, on) {
         (false, false) => None,
-        (true, false) => Some((hover_fill, stroke(p.selected_row_line))),
+        (true, false) => Some((hover_fill, stroke(p.control_border))),
         (false, true) if dark => Some((p.selected_row, stroke(on_line))),
         (false, true) => Some((p.field, stroke(on_line))),
         (true, true) if dark => Some((
